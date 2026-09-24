@@ -1,6 +1,7 @@
 'use server'
 // Server actions for Phases 2-6 screens. Each one validates, calls one app.* function or one policy-guarded statement,
 // and maps failures to user messages. No SQL is built from input.
+import { ACTION_TYPES, TRIGGERS } from '@/lib/automation.ts'
 import { randomBytes } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -214,11 +215,14 @@ export async function couponAction(form: FormData) {
 }
 // ---- automation
 export async function automationRuleAction(_: FormState, form: FormData): Promise<FormState> {
-  const p = z.object({ name: z.string().trim().min(2).max(80), trigger: z.string().max(40), conditions: z.string().max(4000).optional(), actions: z.string().max(8000), quiet_hours: z.literal('on').optional(), rate_limit: z.coerce.number().int().min(1).max(100).default(3), scope: z.enum(['org', 'district', 'centre']) }).safeParse(fields(form))
+  const p = z.object({ name: z.string().trim().min(2).max(80), trigger: z.enum(TRIGGERS), conditions: z.string().max(4000).optional(), actions: z.string().max(8000), quiet_hours: z.literal('on').optional(), rate_limit: z.coerce.number().int().min(1).max(100).default(3), scope: z.enum(['org', 'district', 'centre']) }).safeParse(fields(form))
   if (!p.success) return { error: p.error.issues[0]!.message }
   let conditions: unknown, actions: unknown
   try { conditions = JSON.parse(p.data.conditions || '[]'); actions = JSON.parse(p.data.actions) } catch { return { error: 'Conditions and actions must be valid JSON arrays.' } }
   if (!Array.isArray(actions) || !actions.length) return { error: 'Add at least one action.' }
+  // An unknown action type used to save as Active and then silently do nothing on every run.
+  const bad = actions.find((a) => !a || typeof a !== 'object' || !ACTION_TYPES.includes((a as { type?: string }).type as typeof ACTION_TYPES[number]))
+  if (bad) return { error: `Unknown action type ${JSON.stringify((bad as { type?: unknown })?.type ?? bad)}. Use one of: ${ACTION_TYPES.join(', ')}.` }
   return run('/admin/automation', 'Rule saved.', () => tenant((db, c) => db.query('insert into automation_rules (org_id, district_id, centre_id, name, trigger, conditions, actions, quiet_hours, rate_limit_per_lead_per_day, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
     [c.org_id, p.data.scope === 'district' ? c.district_id : p.data.scope === 'centre' ? c.district_id : null, p.data.scope === 'centre' ? c.centre_id : null, p.data.name, p.data.trigger, JSON.stringify(conditions), JSON.stringify(actions), !!p.data.quiet_hours, p.data.rate_limit, c.user_id])))
 }

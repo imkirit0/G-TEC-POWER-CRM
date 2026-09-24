@@ -1,16 +1,17 @@
 'use client'
 import Link from 'next/link'
 import { useActionState, useState, useTransition } from 'react'
-import { addLeadAction, checkPhoneAction } from '../actions.ts'
+import { addLeadAction, checkPhoneAction, type PhoneCheck } from '../actions.ts'
 
 // LT-1: the form is a single phone field until the number is valid.
 export function NewLeadForm({ country, centres, allowPool, idempotencyKey }: { country: string; centres: { id: string; code: string }[]; allowPool: boolean; idempotencyKey: string }) {
   const [state, action, pending] = useActionState(addLeadAction, null)
-  const [e164, setE164] = useState<string | null>(null)
+  const [hit, setHit] = useState<PhoneCheck>(null)
+  const e164 = hit?.e164 ?? null
   const [bad, setBad] = useState(false)
   const [checking, start] = useTransition()
   const [grade, setGrade] = useState('')
-  const check = (v: string) => start(async () => { const r = v.replace(/\D/g, '').length >= 8 ? await checkPhoneAction(v, country) : null; setE164(r); setBad(!r && v.replace(/\D/g, '').length >= 10) })
+  const check = (v: string) => start(async () => { const r = v.replace(/\D/g, '').length >= 8 ? await checkPhoneAction(v, country) : null; setHit(r); setBad(!r && v.replace(/\D/g, '').length >= 10) })
   return (
     <form action={action} className="mx-auto max-w-xl space-y-4">
       <div className="flex items-center justify-between"><div><h1 className="text-[22px] font-semibold leading-tight">New lead</h1><p className="text-[13px] text-muted">Start with the phone number. The rest appears once it is valid.</p></div><Link href="/leads" className="btn btn-ghost">Cancel</Link></div>
@@ -22,6 +23,10 @@ export function NewLeadForm({ country, centres, allowPool, idempotencyKey }: { c
         <p id="phone-hint" className={`mt-2 text-[12.5px] ${bad ? 'text-danger' : e164 ? 'text-ok' : 'text-muted'}`}>
           {e164 ? `Will be saved as ${e164}` : bad ? "That doesn't look like a valid number. Add the country code for numbers outside your country." : checking ? 'Checking…' : 'If this number already exists in your centre, the existing lead opens instead.'}
         </p>
+        {hit?.existing && <p role="alert" className="mt-2 text-[12.5px] text-warn">
+          This number already belongs to {hit.existing.name ?? 'an existing lead'}{hit.existing.centre ? ` at ${hit.existing.centre}` : ''}.{' '}
+          <Link href={`/leads?lead=${hit.existing.id}`} className="underline">Open that lead</Link> instead of creating a second one.
+        </p>}
       </div>
       {e164 && <>
         <div className="panel grid gap-3 p-5 sm:grid-cols-2">

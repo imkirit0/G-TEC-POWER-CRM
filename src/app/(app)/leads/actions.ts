@@ -49,8 +49,18 @@ export async function addLeadAction(_: FormState, form: FormData): Promise<FormS
   redirect(target)
 }
 
-export async function checkPhoneAction(phone: string, country: string): Promise<string | null> {
-  return normalisePhone(phone, /^[A-Z]{2}$/.test(country) ? country : 'IN')?.e164 ?? null
+export type PhoneCheck = { e164: string; existing: { id: string; name: string | null; centre: string | null } | null } | null
+// Also reports a lead that already holds the number. The gate only merges within one centre, so entering an
+// existing number from HQ creates a second lead and a conflict: warn before that happens, not after.
+export async function checkPhoneAction(phone: string, country: string): Promise<PhoneCheck> {
+  const e164 = normalisePhone(phone, /^[A-Z]{2}$/.test(country) ? country : 'IN')?.e164
+  if (!e164) return null
+  return tenant(async (db) => {
+    const { rows: [m] } = await db.query<{ id: string; name: string | null; centre: string | null }>(
+      `select v.id, v.name, c.code as centre from lead_phone_list p join lead_list v on v.id = p.lead_id
+       left join centres c on c.id = v.current_centre_id where p.phone_e164 = $1 order by p.is_primary desc limit 1`, [e164])
+    return { e164, existing: m ?? null }
+  })
 }
 
 const outcome = z.object({ lead_id: z.uuid(), disposition_id: z.uuid(), note: z.string().max(4000).optional(), followup: z.union([z.literal(''), z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/)]).optional() })

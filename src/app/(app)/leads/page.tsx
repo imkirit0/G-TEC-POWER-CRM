@@ -31,6 +31,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
       perms: { assign: p['leads.assign'], transfer: p['leads.transfer'] && c.role !== 'CENTRE_ADMIN', pullBack: p['leads.transfer'] && (c.role === 'HQ_ADMIN' || c.role === 'SUPERADMIN'), exp: p['leads.export'], bulkSelect: p['leads.bulk_select'], viewPhone: p['leads.view_phone'], create: p['leads.create'], imp: p['leads.import'] } }
   })
   const rows = data.rows.slice(0, PAGE), next = data.rows.length > PAGE ? rows.at(-1)!.cursor : null
+  // app.search_lead_ids needs 3 letters (trigram floor) or 4 digits, and returns nothing below that: say so rather than "no matches".
+  const tooShort = !!filters.q && filters.q.trim().length < 3 && filters.q.replace(/[^0-9]/g, '').length < 4
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams()
     // tab must be cleared too: the drawer appends its own &tab=, and a second one makes searchParams an array, killing every tab after the first
@@ -99,7 +101,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
                   </tr>
                 )
               })}
-              {rows.length === 0 && <tr><td colSpan={10}><Empty title={`No leads in ${SMART_VIEWS[filters.view].label}${filters.q ? ` matching “${filters.q}”` : ''}`} hint={filters.view === 'active' && !filters.q ? 'New leads arrive from your Facebook page, the website, imports, or the New lead button.' : 'Try another view or clear the filters.'} icon="leads" action={data.perms.create && !ro ? <Link href="/leads/new" className="btn btn-primary h-8">New lead</Link> : undefined} /></td></tr>}
+              {rows.length === 0 && <tr><td colSpan={10}><Empty title={tooShort ? 'Keep typing to search' : `No leads in ${SMART_VIEWS[filters.view].label}${filters.q ? ` matching “${filters.q}”` : ''}`} hint={tooShort ? 'Search needs at least 3 letters, or 4 digits of a phone number. Names, cities and email addresses all match.' : filters.view === 'active' && !filters.q ? 'New leads arrive from your Facebook page, the website, imports, or the New lead button.' : 'Try another view or clear the filters.'} icon="leads" action={data.perms.create && !ro ? <Link href="/leads/new" className="btn btn-primary h-8">New lead</Link> : undefined} /></td></tr>}
             </tbody>
           </table></div>
         </div>

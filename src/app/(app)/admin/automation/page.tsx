@@ -2,8 +2,8 @@ import { LocalTime } from '@/components/client.tsx'
 import { ActionForm } from '@/components/form.tsx'
 import { Page, Table } from '@/components/ui.tsx'
 import { tenant } from '@/lib/session.ts'
+import { TRIGGERS } from '@/lib/automation.ts'
 import { automationRuleAction, toggleActiveAction } from '../../more-actions.ts'
-const TRIGGERS = ['lead_created', 'lead_assigned', 'repeat_enquiry', 'tag_applied', 'lead_closed', 'call_outcome', 'task_created', 'task_due', 'task_completed', 'deal_stage_changed', 'deal_closed', 'payment_requested', 'payment_received', 'payment_partial', 'payment_failed', 'payment_due', 'demo_completed', 'checkout_started', 'checkout_abandoned', 'conversation_started']
 export default async function Automation() {
   const d = await tenant(async (db, c) => ({ claims: c,
     rules: (await db.query<{ id: string; name: string; trigger: string; conditions: unknown[]; actions: { type: string }[]; is_active: boolean; quiet_hours: boolean; scope: string; runs: number; failed: number }>(

@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min'
 import Link from 'next/link'
 import { I } from './icons.tsx'
 // Shared primitives. Every screen uses these so the vocabulary stays identical across the product.
@@ -33,4 +34,4 @@ export function Avatar({ name, size = 'md' }: { name: string | null | undefined;
   return <span className={`avatar ${dim}`} style={{ background: color + '1a', color }} aria-hidden="true">{init}</span>
 }
 export const money = (n: number | string | null | undefined, cur = 'INR') => n == null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(Number(n))
-export const fmtPhone = (p: string | null | undefined) => p ? p.replace(/^(\+\d{2})(\d{5})(\d+)$/, '$1 $2 $3') : ''
+export const fmtPhone = (p: string | null | undefined) => p ? (parsePhoneNumberFromString(p)?.formatInternational() ?? p) : ''

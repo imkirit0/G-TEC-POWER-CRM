@@ -41,7 +41,9 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     const props = (await db.query<{ key: string; label: string; type: string; options: string[] }>("select key, label, type, options from property_definitions where entity = 'lead' and is_active order by sort")).rows
     const canDeals = (await perms(db, ['deals.manage'] as const))['deals.manage'], canMerge = (await perms(db, ['leads.merge'] as const))['leads.merge']
     const canAssign = p['leads.assign'], canTransfer = p['leads.transfer'] && c.role !== 'CENTRE_ADMIN'
-    const owners = canAssign ? (await db.query<{ id: string; display_name: string }>('select id, display_name from users where is_active and centre_id is not distinct from $1 order by display_name', [lead.current_centre_id])).rows : []
+    // The current owner may sit outside the lead's centre (HQ counsellor, district manager). Without them in the list the
+    // select silently falls back to whoever is first, which is how a lead gets reassigned by accident.
+    const owners = canAssign ? (await db.query<{ id: string; display_name: string }>('select id, display_name from users where is_active and (centre_id is not distinct from $1 or id = $2) order by display_name', [lead.current_centre_id, lead.owner_user_id])).rows : []
     const centres = canTransfer ? (await db.query<{ id: string; code: string }>('select id, code from centres where is_active and id is distinct from $1 order by code', [lead.current_centre_id])).rows : []
     return { lead, phones: phones.rows, students: students.rows, tasks: tasks.rows, acts: acts.rows, lists: lists.rows, disps: disps.rows, erase, viewPhone, ro: c.read_only, owners, centres, deals, payments, convs, prices, props, canDeals, canMerge }
   })
@@ -125,7 +127,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {editable && d.owners.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Assign<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Assign" className="mt-2 space-y-2">
             <input type="hidden" name="op" value="assign" /><input type="hidden" name="ids" value={id} />
-            <select name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''}>{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
+            <select name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned — pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
           </ActionForm></details>}
         {editable && d.centres.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Transfer to another centre<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Transfer" danger className="mt-2 space-y-2">
