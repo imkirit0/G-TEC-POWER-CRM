@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="border-b border-line bg-rail lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center gap-2.5 px-4 py-3.5 lg:px-5">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-brand text-[12px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">eL</span>
-          <div className="min-w-0 leading-tight"><Link href="/" className="block text-[14px] font-semibold tracking-[-0.01em]">eLessons CRM</Link><p className="truncate text-[11.5px] text-muted">{scope}</p></div>
+          <div className="min-w-0 leading-tight"><Link href="/" className="block text-[14px] font-semibold tracking-[-0.01em]">G-TEC POWER CRM</Link><p className="truncate text-[11.5px] text-muted">{scope}</p></div>
         </div>
         <div className="lg:flex-1 lg:overflow-y-auto"><SideNav items={nav} /></div>
         <div className="hidden items-center gap-2.5 border-t border-line px-4 py-3 lg:flex">

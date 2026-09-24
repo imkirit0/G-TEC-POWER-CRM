@@ -8,7 +8,7 @@ self.addEventListener('fetch', (e) => {
     .catch(() => caches.match(e.request).then((m) => m ?? new Response('<h1>Offline</h1><p>Reconnect to continue.</p>', { headers: { 'content-type': 'text/html' } }))))
 })
 self.addEventListener('push', (e) => {
-  const d = e.data ? e.data.json() : { title: 'eLessons CRM', body: '' }
+  const d = e.data ? e.data.json() : { title: 'G-TEC POWER CRM', body: '' }
   e.waitUntil(self.registration.showNotification(d.title, { body: d.body, data: { url: d.url ?? '/' }, icon: '/icon.svg', badge: '/icon.svg' }))
 })
 self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data?.url ?? '/')) })

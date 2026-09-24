@@ -14,7 +14,7 @@ export async function seed(db: pg.Client, opts: { leads?: boolean } = {}) {
   if (!/_(test|dev)$/.test(name)) throw new Error(`refusing to seed database "${name}"`)
   const hash = await hashPassword(SEED_PASSWORD)
   await db.query('begin')
-  const { rows: [org] } = await db.query("insert into orgs (name) values ('G-TEC eLessons') returning id")
+  const { rows: [org] } = await db.query("insert into orgs (name) values ('G-TEC POWER') returning id")
   await db.query('select app.seed_default_role_permissions($1)', [org.id])
   await db.query('select app.seed_default_dispositions($1)', [org.id])
   await db.query('select app.seed_default_deal_stages($1)', [org.id])
@@ -80,7 +80,7 @@ async function seedLeads(db: pg.Client, orgId: string) {
   await db.query("update leads set campaign_id = 'CMP-SAMPLE', page_id = 'SAMPLE_PAGE_1' where source_l1 = 'Meta' and current_centre_id = $1", [ekm.id])
   await db.query("insert into distribution_rules (org_id, name, priority, conditions, method, target_centre_ids, created_by) select $1, 'Dubai enquiries', 10, '[{\"field\":\"country\",\"op\":\"eq\",\"value\":\"AE\"}]', 'round_robin_centres', array_agg(id), $2 from centres where code like 'DXB-%'", [orgId, hq.id])
   await db.query("insert into payout_rules (org_id, kind, rate, created_by) values ($1, 'percent', 10, $2)", [orgId, hq.id])
-  await db.query("insert into templates (org_id, name, body, status, external_id, created_by) values ($1, 'welcome', 'Hello {{1}}, welcome to eLessons. Your counsellor at {{2}} will call you shortly.', 'approved', 'SAMPLE_T1', $2)", [orgId, hq.id])
+  await db.query("insert into templates (org_id, name, body, status, external_id, created_by) values ($1, 'welcome', 'Hello {{1}}, welcome to G-TEC POWER. Your counsellor at {{2}} will call you shortly.', 'approved', 'SAMPLE_T1', $2)", [orgId, hq.id])
   await db.query("insert into automation_rules (org_id, name, trigger, conditions, actions, created_by) values ($1, 'Demo link on Demo requested', 'call_outcome', '[{\"field\":\"disposition\",\"op\":\"eq\",\"value\":\"Demo requested\"}]', '[{\"type\":\"create_task\",\"title\":\"Send demo link\",\"task_type\":\"send_demo\",\"due_in_minutes\":30}]', $2)", [orgId, hq.id])
   const { rows: [enrolled] } = await db.query("select id, primary_phone from leads where lifecycle = 'ENROLLED' and current_centre_id = $1 limit 1", [ekm.id])
   if (enrolled) {

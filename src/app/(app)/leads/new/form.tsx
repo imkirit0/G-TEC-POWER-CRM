@@ -45,7 +45,7 @@ export function NewLeadForm({ country, centres, allowPool, idempotencyKey }: { c
           {(grade === '11' || grade === '12') && <div><label className="label" htmlFor="stream">Stream</label><select id="stream" name="stream" className="input"><option value="">—</option><option>PCMB</option><option>PCMC</option><option>Commerce</option></select></div>}
           <div className="sm:col-span-2"><label className="label" htmlFor="school">School</label><input id="school" name="school" className="input" /></div>
         </fieldset>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" className="mt-1" /><span>The parent agreed to be contacted about eLessons. <span className="text-muted">Recorded with the time and your name.</span></span></label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" className="mt-1" /><span>The parent agreed to be contacted about G-TEC POWER. <span className="text-muted">Recorded with the time and your name.</span></span></label>
         <button className="btn btn-primary h-11 px-6 text-[14px]" disabled={pending}>{pending ? 'Saving…' : 'Save lead'}</button>
       </>}
       {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}

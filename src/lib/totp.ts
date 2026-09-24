@@ -4,7 +4,7 @@ import { toDataURL } from 'qrcode'
 import { authQuery } from './db.ts'
 import { decrypt, encrypt, sha256 } from './crypto.ts'
 
-const totp = (secret: string, label: string) => new TOTP({ issuer: 'eLessons CRM', label, algorithm: 'SHA1', digits: 6, period: 30, secret: Secret.fromBase32(secret) })
+const totp = (secret: string, label: string) => new TOTP({ issuer: 'G-TEC POWER CRM', label, algorithm: 'SHA1', digits: 6, period: 30, secret: Secret.fromBase32(secret) })
 
 export async function beginSetup(userId: string, label: string) {
   const secret = new Secret({ size: 20 }).base32

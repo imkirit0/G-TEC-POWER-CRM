@@ -7,7 +7,7 @@ export default function LoginPage() {
   return (
     <main className="grid min-h-dvh place-items-center px-4" style={{ background: 'radial-gradient(60% 50% at 50% 0%, #e8edfb 0%, #f4f5f8 70%)' }}>
       <div className="w-full max-w-[380px]">
-        <div className="mb-6 flex items-center gap-2.5"><span className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-brand text-[14px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(53,87,214,0.3)]">eL</span><div className="leading-tight"><p className="text-[15px] font-semibold tracking-[-0.01em]">eLessons CRM</p><p className="text-[12px] text-muted">G-TEC centres and HQ</p></div></div>
+        <div className="mb-6 flex items-center gap-2.5"><span className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-brand text-[14px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(53,87,214,0.3)]">GP</span><div className="leading-tight"><p className="text-[15px] font-semibold tracking-[-0.01em]">G-TEC POWER CRM</p><p className="text-[12px] text-muted">G-TEC centres and HQ</p></div></div>
         <form action={action} className="float p-6">
           <h1 className="text-[18px] font-semibold tracking-[-0.01em]">Sign in</h1>
           <p className="mt-1 text-[13px] text-muted">Use your centre code, username and password.</p>

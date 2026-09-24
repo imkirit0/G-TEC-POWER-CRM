@@ -5,7 +5,7 @@ import './globals.css'
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' })
 
-export const metadata: Metadata = { title: { default: 'eLessons CRM', template: '%s · eLessons CRM' }, manifest: '/manifest.webmanifest', icons: { icon: '/icon.svg' } }
+export const metadata: Metadata = { title: { default: 'G-TEC POWER CRM', template: '%s · G-TEC POWER CRM' }, manifest: '/manifest.webmanifest', icons: { icon: '/icon.svg' } }
 export const viewport: Viewport = { themeColor: '#3557d6', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

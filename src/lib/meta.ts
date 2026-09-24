@@ -58,7 +58,7 @@ export const fetchSpend = (f: Fetch, adAccountId: string, token: string, since: 
 export function capiPayload(e: { event_name: string; event_id: string; event_time: number; phone_hash: string; email_hash?: string | null; lead_gen_id?: string | null; value?: number; currency?: string }) {
   return { data: [{ event_name: e.event_name, event_time: e.event_time, event_id: e.event_id, action_source: 'system_generated',
     user_data: { ph: [e.phone_hash], ...(e.email_hash ? { em: [e.email_hash] } : {}), ...(e.lead_gen_id ? { lead_id: e.lead_gen_id } : {}) },
-    custom_data: { event_source: 'crm', lead_event_source: 'eLessons CRM', ...(e.value ? { value: e.value, currency: e.currency } : {}) } }] }
+    custom_data: { event_source: 'crm', lead_event_source: 'G-TEC POWER CRM', ...(e.value ? { value: e.value, currency: e.currency } : {}) } }] }
 }
 export const sendCapi = (f: Fetch, pixelId: string, token: string, payload: ReturnType<typeof capiPayload>) =>
   call<{ events_received: number }>(f, `${G}/${pixelId}/events?${qs({ access_token: token })}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
