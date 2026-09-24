@@ -220,7 +220,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
                 <span className={`relative z-[1] mt-1.5 h-[9px] w-[9px] shrink-0 rounded-full ring-4 ring-canvas ${tone}`} />
                 <div className="min-w-0 flex-1 rounded-[var(--radius-panel)] bg-surface px-3 py-2.5 text-[13px]" style={{ boxShadow: '0 0 0 1px var(--color-line)' }}>
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-medium">{a.type === 'call_outcome' ? a.payload.disposition : a.type === 'lifecycle_change' ? `${a.payload.from} → ${a.payload.to}` : LABEL[a.type] ?? a.type.replaceAll('_', ' ')}</span>
+                    <span className="font-medium">{a.type === 'call_outcome' ? a.payload.disposition : a.type === 'lifecycle_change' ? `${a.payload.from} → ${a.payload.to}` : a.type === 'automation' && a.payload.rule ? `Automation: ${a.payload.rule}` : LABEL[a.type] ?? a.type.replaceAll('_', ' ')}</span>
                     {a.type === 'lifecycle_change' && a.payload.reason && <span className="text-muted">{a.payload.reason}</span>}
                     <span className="ml-auto text-[11.5px] text-faint">{a.actor ?? 'System'} · <LocalTime iso={a.created_at.toISOString()} /></span>
                   </div>

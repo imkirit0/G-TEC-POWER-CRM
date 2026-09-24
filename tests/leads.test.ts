@@ -295,7 +295,7 @@ describe('assignment and transfers (AS-7, TR-1..3)', () => {
     const r = await withTenant(DM, (db) => db.query('select app.transfer_leads($1,$2,$3) as r', [[lead], centreA2, 'closer to home']))
     assert.equal(r.rows[0].r.transferred, 1)
   })
-  test('after transfer: origin fixed, old centre blind, new centre sees the lead but not the old centre\'s notes, HQ sees the chain', async () => {
+  test('after transfer: origin fixed, old centre blind, new centre inherits the history, HQ sees the chain', async () => {
     await withTenant(HQ, (db) => db.query('select app.transfer_leads($1,$2,$3)', [[lead], centreB, 'parent moved to Kozhikode']))
     const l = await one('select * from leads where id = $1', [lead])
     assert.deepEqual([l.origin_centre_id, l.current_centre_id, l.assign_status], [centreA, centreB, 'assigned']); assert.equal(l.owner_user_id, B.user_id)
@@ -304,7 +304,10 @@ describe('assignment and transfers (AS-7, TR-1..3)', () => {
     await withTenant(B, async (db) => {
       assert.equal((await db.query('select 1 from lead_list where id = $1', [lead])).rowCount, 1)
       const types = (await db.query('select type, payload from activities where lead_id = $1 order by id', [lead])).rows
-      assert.deepEqual(types.map((t) => t.type), ['lead_transferred_in']); assert.ok(!JSON.stringify(types).includes('EKM'))
+      // 0022: the receiving centre inherits the calls and notes that explain the lead, or the counsellor
+      // picking it up starts blind. The transfer chain itself stays an HQ-only record.
+      assert.deepEqual(types.map((t) => t.type), ['lead_created', 'lead_assigned', 'note', 'lead_assigned', 'lead_transferred_out', 'lead_transferred_in', 'lead_transferred_out', 'lead_transferred_in'])
+      assert.ok(types.some((t) => t.payload?.note === 'EKM private note'))
       assert.equal((await db.query('select 1 from transfers')).rowCount, 0)
     })
     await withTenant(HQ, async (db) => {
