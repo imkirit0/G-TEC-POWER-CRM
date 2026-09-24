@@ -3,11 +3,10 @@ import { Avatar } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
 import { Pwa } from '@/components/pwa.tsx'
 import { CommandPalette, SideNav } from '@/components/shell.tsx'
+import { ROLE_LABEL } from '@/lib/db.ts'
 import { perms, requireClaims, tenant } from '@/lib/session.ts'
 import { impersonateAction, logoutAction } from './actions.ts'
 import { NAV } from './nav.ts'
-
-const ROLE_LABEL: Record<string, string> = { SUPERADMIN: 'Superadmin', HQ_ADMIN: 'HQ Admin', HQ_COUNSELLOR: 'HQ Counsellor', DISTRICT_MANAGER: 'District Manager', CENTRE_ADMIN: 'Centre Admin', COUNSELLOR: 'Counsellor' }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const claims = await requireClaims()

@@ -1,4 +1,5 @@
 import { ActionForm } from '@/components/form.tsx'
+import { ROLE_LABEL } from '@/lib/db.ts'
 import { tenant } from '@/lib/session.ts'
 import { createUserAction, setUserActiveAction } from '../../actions.ts'
 
@@ -14,13 +15,13 @@ export default async function Users() {
        order by scope, u.role, u.username limit 500`)).rows,
   }))
   const hq = me.role === 'SUPERADMIN' || me.role === 'HQ_ADMIN'
-  const roles = hq ? ['COUNSELLOR', 'CENTRE_ADMIN', 'DISTRICT_MANAGER', 'HQ_COUNSELLOR', 'HQ_ADMIN'] : ['COUNSELLOR']
+  const roles = hq ? ['HQ_ADMIN', 'HQ_COUNSELLOR', 'DISTRICT_MANAGER', 'CENTRE_ADMIN', 'COUNSELLOR'] : ['COUNSELLOR']
   return (
     <div className="space-y-5">
       <h1 className="text-[22px] font-semibold leading-tight">Users</h1>
       {!me.read_only && (
         <ActionForm action={createUserAction} submit="Create user" className="panel grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
-          <div><label className="label" htmlFor="role">Role</label><select id="role" name="role" className="input">{roles.map((r) => <option key={r}>{r}</option>)}</select></div>
+          <div><label className="label" htmlFor="role">Role</label><select id="role" name="role" className="input">{roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
           {hq && <div><label className="label" htmlFor="centre_id">Centre (centre roles)</label>
             <select id="centre_id" name="centre_id" className="input"><option value="">—</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>}
           {hq && <div><label className="label" htmlFor="district_id">District (managers)</label>
@@ -38,7 +39,7 @@ export default async function Users() {
               <tr key={u.id}>
                 <td className="td font-medium">{u.scope}</td>
                 <td className="td">{u.display_name} <span className="text-muted">@{u.username}</span></td>
-                <td className="td"><span className="chip">{u.role}</span></td>
+                <td className="td"><span className="chip">{ROLE_LABEL[u.role]}</span></td>
                 <td className="td text-muted">{u.last_login_at ? u.last_login_at.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'Never'}</td>
                 <td className="td"><span className={`chip ${u.is_active ? 'text-ok' : 'text-muted'}`}>{u.is_active ? 'Active' : 'Disabled'}</span></td>
                 <td className="td text-right">

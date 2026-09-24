@@ -6,7 +6,7 @@ const MESSAGES: Record<string, string> = {
   REASON_REQUIRED: 'A reason is required.',
   READ_ONLY: 'You are viewing as a centre. This view is read-only.',
   DUPLICATE: 'That code or username is already in use.',
-  ONE_CENTRE_ADMIN: 'This centre already has an active Centre Admin. Disable them first.',
+  ONE_CENTRE_ADMIN: 'This centre already has an active Center Director. Disable them first.',
   LEAD_NOT_FOUND: "That lead doesn't exist or you don't have access to it.",
   LEAD_CLOSED: 'This lead is closed. Record a repeat enquiry to reopen it.',
   LEAD_ERASED: 'This lead was erased and can no longer be changed.',

@@ -31,7 +31,7 @@ export default async function Centres() {
       )}
       <section className="panel overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-line"><tr><th className="th">Centre</th><th className="th">District</th><th className="th">Centre Admin</th><th className="th text-right">Users</th><th className="th">Status</th><th className="th" /></tr></thead>
+          <thead className="border-b border-line"><tr><th className="th">Centre</th><th className="th">District</th><th className="th">Center Director</th><th className="th text-right">Users</th><th className="th">Status</th><th className="th" /></tr></thead>
           <tbody className="divide-y divide-line">
             {centres.map((c) => (
               <tr key={c.id} className="align-top">
@@ -44,7 +44,7 @@ export default async function Centres() {
                   {manage && c.is_active && <details><summary className="cursor-pointer text-xs text-brand">Settings · referral</summary>
                     <form action={centreSettingsAction} className="mt-1 flex flex-wrap items-center gap-1 text-xs"><input type="hidden" name="centre_id" value={c.id} />
                       <select name="counsellor_lead_visibility" defaultValue={c.counsellor_lead_visibility} className="input h-7 w-auto text-xs" aria-label="Counsellor visibility"><option value="own">Counsellors see own leads</option><option value="all">Counsellors see all centre leads</option></select>
-                      <select name="intra_centre_assignment" defaultValue={c.intra_centre_assignment} className="input h-7 w-auto text-xs" aria-label="Assignment"><option value="centre_admin">New leads to Centre Admin</option><option value="round_robin">Round-robin counsellors</option></select>
+                      <select name="intra_centre_assignment" defaultValue={c.intra_centre_assignment} className="input h-7 w-auto text-xs" aria-label="Assignment"><option value="centre_admin">New leads to Center Director</option><option value="round_robin">Round-robin counsellors</option></select>
                       <label><input type="checkbox" name="accepts_inbound" defaultChecked={c.accepts_inbound} /> accepts inbound</label><button className="btn btn-quiet h-7">Save</button></form>
                     <form action={couponAction} className="mt-1 flex items-center gap-1 text-xs"><input type="hidden" name="centre_id" value={c.id} /><span className="text-muted">elessons.net/?ref={c.code}</span><input name="coupon" defaultValue={c.coupon ?? ''} className="input h-7 w-28 text-xs" placeholder="Coupon" aria-label="Coupon" /><button className="btn btn-quiet h-7">Set</button>
                       <a className="text-brand underline" href={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(`https://elessons.net/?ref=${c.code}`)}`} target="_blank" rel="noreferrer">QR</a></form></details>}
