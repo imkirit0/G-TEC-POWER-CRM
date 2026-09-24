@@ -8,3 +8,7 @@ node_modules/
 storage/
 .playwright-cli/
 tsconfig.tsbuildinfo
+
+.vercel
+.env*
+!.env.example
