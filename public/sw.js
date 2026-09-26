@@ -4,7 +4,7 @@ self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()) })
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok && /\/_next\/static\//.test(e.request.url)) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r })
+  e.respondWith(fetch(e.request).then((r) => { if (r.ok && /\/_next\/static\//.test(e.request.url)) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)) } return r })
     .catch(() => caches.match(e.request).then((m) => m ?? new Response('<h1>Offline</h1><p>Reconnect to continue.</p>', { headers: { 'content-type': 'text/html' } }))))
 })
 self.addEventListener('push', (e) => {
