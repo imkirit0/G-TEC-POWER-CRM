@@ -1,8 +1,11 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Timestamps are stored in UTC and shown in the viewer's timezone (PRD s13).
+// Timestamps are stored in UTC and shown in the viewer's timezone (PRD s13). The server renders in its own
+// zone (UTC on Vercel) and hydration keeps that text, so re-render once mounted to format in the browser's zone.
 export function LocalTime({ iso, dateOnly }: { iso: string; dateOnly?: boolean }) {
+  const [, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const d = new Date(iso)
   return <time dateTime={iso} suppressHydrationWarning>{dateOnly ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time>
 }

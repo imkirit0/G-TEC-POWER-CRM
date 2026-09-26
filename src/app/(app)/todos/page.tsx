@@ -10,7 +10,7 @@ export default async function Todos({ searchParams }: { searchParams: Promise<{ 
   const who = (await searchParams).who === 'all' ? 'all' : 'me'
   const { rows, ro } = await tenant(async (db, c) => ({ ro: c.read_only, rows: (await db.query<T>(
     `select t.id, t.type, t.title, t.due_at, t.origin, t.lead_id, v.name as lead, v.primary_phone as phone, u.display_name as owner,
-            case when t.due_at < date_trunc('day', now()) then 'overdue' when t.due_at < date_trunc('day', now()) + interval '1 day' then case when t.type = 'followup' then 'followup_today' else 'today' end else 'upcoming' end as bucket
+            case when t.due_at < now() then 'overdue' when t.due_at < (date_trunc('day', now() at time zone 'Asia/Kolkata') + interval '1 day') at time zone 'Asia/Kolkata' then case when t.type = 'followup' then 'followup_today' else 'today' end else 'upcoming' end as bucket
      from tasks t join lead_list v on v.id = t.lead_id left join users u on u.id = t.owner_user_id
      where t.status = 'open' and ($1 = 'all' or t.owner_user_id = app.uid()) and t.due_at < now() + interval '14 days' order by t.due_at limit 500`, [who])).rows }))
   const cols = [['today', 'Due Today'], ['followup_today', 'Follow-up Today'], ['upcoming', 'Upcoming'], ['overdue', 'Overdue']] as const

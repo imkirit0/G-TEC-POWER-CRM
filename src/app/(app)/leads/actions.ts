@@ -193,3 +193,7 @@ export async function dncAddAction(_: FormState, form: FormData): Promise<FormSt
   if (!e164) return { error: userMessage(new Error('INVALID_PHONE')) }
   return run('Number added to Do Not Contact.', () => tenant((db) => db.query('select app.dnc_add($1,$2)', [e164, String(form.get('reason') ?? '')])), '/admin/dnc')
 }
+export async function dncRemoveAction(form: FormData) {
+  await tenant((db) => db.query('select app.dnc_remove($1)', [String(form.get('phone') ?? '')]))
+  revalidatePath('/admin/dnc')
+}

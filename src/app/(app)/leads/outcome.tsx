@@ -3,7 +3,7 @@ import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '../actions.ts'
 
 type D = { id: string; name: string; sentiment: string; followup: string; note_required: boolean }
-const TONE: Record<string, string> = { positive: 'peer-checked:bg-ok peer-checked:border-ok peer-checked:text-white', neutral: 'peer-checked:bg-ink peer-checked:border-ink peer-checked:text-white', negative: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white', junk: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white' }
+const TONE: Record<string, string> = { positive: 'peer-checked:bg-ok peer-checked:border-ok peer-checked:text-white peer-checked:hover:bg-ok peer-checked:hover:border-ok', neutral: 'peer-checked:bg-ink peer-checked:border-ink peer-checked:text-white peer-checked:hover:bg-ink peer-checked:hover:border-ink', negative: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white peer-checked:hover:bg-danger peer-checked:hover:border-danger', junk: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white peer-checked:hover:bg-danger peer-checked:hover:border-danger' }
 const DOT: Record<string, string> = { positive: 'bg-ok', neutral: 'bg-warn', negative: 'bg-danger', junk: 'bg-danger' }
 
 // WS-9: tap an outcome, (optional note / time), tap Save. The follow-up defaults to the system cadence.

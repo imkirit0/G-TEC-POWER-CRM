@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useActionState, useState, useTransition } from 'react'
+import { startTransition, useActionState, useState, useTransition } from 'react'
 import { addLeadAction, checkPhoneAction, type PhoneCheck } from '../actions.ts'
 
 // LT-1: the form is a single phone field until the number is valid.
@@ -13,7 +13,8 @@ export function NewLeadForm({ country, centres, allowPool, idempotencyKey }: { c
   const [grade, setGrade] = useState('')
   const check = (v: string) => start(async () => { const r = v.replace(/\D/g, '').length >= 8 ? await checkPhoneAction(v, country) : null; setHit(r); setBad(!r && v.replace(/\D/g, '').length >= 10) })
   return (
-    <form action={action} className="mx-auto max-w-xl space-y-4">
+    // submit by hand: a form `action` makes React clear every field when it returns, so an error would wipe the entry
+    <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => action(fd)) }} className="mx-auto max-w-xl space-y-4">
       <div className="flex items-center justify-between"><div><h1 className="text-[22px] font-semibold leading-tight">New lead</h1><p className="text-[13px] text-muted">Start with the phone number. The rest appears once it is valid.</p></div><Link href="/leads" className="btn btn-ghost">Cancel</Link></div>
       <input type="hidden" name="idempotency_key" value={idempotencyKey} />
       <div className="panel p-5">

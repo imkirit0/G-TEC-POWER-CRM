@@ -127,7 +127,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {editable && d.owners.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Assign<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Assign" className="mt-2 space-y-2">
             <input type="hidden" name="op" value="assign" /><input type="hidden" name="ids" value={id} />
-            <select name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned — pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
+            <select key={l.owner_user_id ?? ''} name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned — pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
           </ActionForm></details>}
         {editable && d.centres.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Transfer to another centre<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Transfer" danger className="mt-2 space-y-2">
