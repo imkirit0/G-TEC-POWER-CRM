@@ -6,6 +6,7 @@ import { parseCsv } from '@/lib/csv.ts'
 import { userMessage } from '@/lib/errors.ts'
 import { normaliseLead, normalisePhone } from '@/lib/ingest/normalize.ts'
 import { leadFilterSchema } from '@/lib/leads-query.ts'
+import { LEVELS, splitLevel } from '@/lib/levels.ts'
 import { tenant } from '@/lib/session.ts'
 import type { FormState } from '../actions.ts'
 
@@ -19,10 +20,10 @@ async function run(okMsg: string, fn: () => Promise<unknown>, path = '/leads'): 
 const newLead = z.object({
   phone: z.string().min(4).max(30), name: z.string().trim().max(120).optional(), email: z.string().trim().max(200).optional(),
   city: z.string().trim().max(80).optional(), state: z.string().trim().max(80).optional(),
-  student_name: z.string().trim().max(120).optional(), grade: z.enum(['', '8', '9', '10', '11', '12']).optional(),
+  student_name: z.string().trim().max(120).optional(), grade: z.union([z.enum(LEVELS), z.literal('')]).optional(),
   stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']).optional(), school: z.string().trim().max(160).optional(),
   how: z.enum(['Walk-in', 'Phone call', 'Reference', 'Event', 'Other']), consent: z.literal('on').optional(),
-  centre_id: z.union([z.uuid(), z.literal('')]).optional(), idempotency_key: z.uuid(),
+  centre_id: z.union([z.uuid(), z.literal('')]).optional(), course_item_id: z.union([z.uuid(), z.literal('')]).optional(), idempotency_key: z.uuid(),
 })
 // Manual entry goes through the same gate as every other source: store raw -> normalise -> app.ingest_lead.
 export async function addLeadAction(_: FormState, form: FormData): Promise<FormState> {
@@ -91,12 +92,13 @@ export async function completeTaskAction(form: FormData) {
   revalidatePath('/leads')
 }
 
-const student = z.object({ lead_id: z.uuid(), name: z.string().trim().min(1).max(120), grade: z.coerce.number().int().min(8).max(12), stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']), school: z.string().max(160).optional(), board: z.string().max(40).optional() })
+const student = z.object({ lead_id: z.uuid(), name: z.string().trim().min(1).max(120), level: z.enum(LEVELS), stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']), school: z.string().max(160).optional(), board: z.string().max(40).optional() })
 export async function studentAction(_: FormState, form: FormData): Promise<FormState> {
   const p = student.safeParse(fields(form))
-  if (!p.success) return { error: 'Student needs a name and a grade from 8 to 12.' }
-  if (p.data.stream && p.data.grade < 11) return { error: 'Streams apply to Grades 11 and 12 only.' }
-  return run('Student added.', () => tenant((db) => db.query('select app.add_student($1,$2,$3,$4,$5,$6)', [p.data.lead_id, p.data.name, p.data.grade, p.data.stream, p.data.school ?? null, p.data.board ?? null])))
+  if (!p.success) return { error: 'Student needs a name and a class or qualification.' }
+  const lv = splitLevel(p.data.level), grade = lv.grade ? Number(lv.grade) : null
+  if (p.data.stream && !(grade && grade >= 11)) return { error: 'Streams apply to Class 11 and 12 only.' }
+  return run('Student added.', () => tenant((db) => db.query("select app.add_student($1,$2,$3,$4,$5,$6,'{}',$7)", [p.data.lead_id, p.data.name, grade, p.data.stream, p.data.school ?? null, p.data.board ?? null, lv.qualification ?? null])))
 }
 
 export async function contactAction(_: FormState, form: FormData): Promise<FormState> {
@@ -133,7 +135,7 @@ export async function bulkAction(_: FormState, form: FormData): Promise<FormStat
         case 'transfer': {
           const r = await db.query<{ r: { transferred: number; skipped_duplicate_in_target: string[] } }>('select app.transfer_leads($1,$2,$3) as r', [ids.data, z.uuid().parse(d.centre), d.reason ?? ''])
           const s = r.rows[0]!.r.skipped_duplicate_in_target.length
-          return { ok: `${r.rows[0]!.r.transferred} transferred.${s ? ` ${s} skipped: the target centre already has a lead for that parent.` : ''}` }
+          return { ok: `${r.rows[0]!.r.transferred} transferred.${s ? ` ${s} skipped: the target centre already has a lead for that contact.` : ''}` }
         }
         case 'pull_back': { const r = await db.query<{ n: number }>('select app.pull_back_leads($1,$2) as n', [ids.data, d.reason ?? '']); return { ok: `${r.rows[0]!.n} lead(s) pulled back to the HQ pool.` } }
         case 'tag': { const r = await db.query<{ n: number }>('select app.tag_leads($1,$2) as n', [ids.data, d.tag ?? '']); return { ok: `Tag added to ${r.rows[0]!.n} lead(s).` } }

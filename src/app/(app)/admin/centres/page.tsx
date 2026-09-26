@@ -6,7 +6,8 @@ import { centreSettingsAction, couponAction } from '../../more-actions.ts'
 const ZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Qatar', 'Asia/Kuwait', 'Asia/Muscat', 'Asia/Bahrain']
 
 export default async function Centres() {
-  const { centres, districts, manage, impersonate } = await tenant(async (db) => ({
+  const { centres, districts, manage, impersonate, site } = await tenant(async (db) => ({
+    site: (await db.query<{ w: string | null }>('select website_url as w from orgs')).rows[0]?.w?.replace(/\/$/, '') ?? null,
     manage: await can(db, 'centres.manage'),
     impersonate: await can(db, 'centres.impersonate'),
     districts: (await db.query<{ id: string; code: string }>('select id, code from districts where is_active order by code')).rows,
@@ -46,8 +47,8 @@ export default async function Centres() {
                       <select name="counsellor_lead_visibility" defaultValue={c.counsellor_lead_visibility} className="input h-7 w-auto text-xs" aria-label="Counsellor visibility"><option value="own">Counsellors see own leads</option><option value="all">Counsellors see all centre leads</option></select>
                       <select name="intra_centre_assignment" defaultValue={c.intra_centre_assignment} className="input h-7 w-auto text-xs" aria-label="Assignment"><option value="centre_admin">New leads to Center Director</option><option value="round_robin">Round-robin counsellors</option></select>
                       <label><input type="checkbox" name="accepts_inbound" defaultChecked={c.accepts_inbound} /> accepts inbound</label><button className="btn btn-quiet h-7">Save</button></form>
-                    <form action={couponAction} className="mt-1 flex items-center gap-1 text-xs"><input type="hidden" name="centre_id" value={c.id} /><span className="text-muted">elessons.net/?ref={c.code}</span><input name="coupon" defaultValue={c.coupon ?? ''} className="input h-7 w-28 text-xs" placeholder="Coupon" aria-label="Coupon" /><button className="btn btn-quiet h-7">Set</button>
-                      <a className="text-brand underline" href={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(`https://elessons.net/?ref=${c.code}`)}`} target="_blank" rel="noreferrer">QR</a></form></details>}
+                    <form action={couponAction} className="mt-1 flex items-center gap-1 text-xs"><input type="hidden" name="centre_id" value={c.id} /><span className="text-muted">{site ? `${site.replace(/^https?:\/\//, '')}/?ref=${c.code}` : 'Set the website in Lead configuration'}</span><input name="coupon" defaultValue={c.coupon ?? ''} className="input h-7 w-28 text-xs" placeholder="Coupon" aria-label="Coupon" /><button className="btn btn-quiet h-7">Set</button>
+                      {site && <a className="text-brand underline" href={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(`${site}/?ref=${c.code}`)}`} target="_blank" rel="noreferrer">QR</a>}</form></details>}
                   <div className="mt-1 flex flex-wrap justify-end gap-2">
                     {impersonate && c.is_active && (
                       <form action={impersonateAction}><input type="hidden" name="centre_id" value={c.id} /><button className="btn btn-quiet">View as</button></form>

@@ -5,7 +5,7 @@ import { dealStageAction, dispositionAction, leadConfigAction, lifecycleLabelAct
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export default async function Config() {
   const d = await tenant(async (db, c) => ({ ro: c.read_only,
-    org: (await db.query('select cadence_days, calling_start::text, calling_end::text, working_days, sla_first_touch_minutes, sla_untouched_hours, cross_centre_policy, referral_window_days, renewal_lead_days from orgs')).rows[0],
+    org: (await db.query('select cadence_days, calling_start::text, calling_end::text, working_days, sla_first_touch_minutes, sla_untouched_hours, cross_centre_policy, referral_window_days, renewal_lead_days, website_url from orgs')).rows[0],
     disps: (await db.query<{ id: string; name: string; sentiment: string; effect: string; followup: string; followup_days: number | null; note_required: boolean; creates_deal: boolean; add_tag: string | null; sort: number; is_active: boolean }>('select * from dispositions order by sort, name')).rows,
     labels: Object.fromEntries((await db.query<{ state: string; label: string }>('select state, label from lifecycle_labels')).rows.map((r) => [r.state, r.label])),
     stages: (await db.query<{ id: string; name: string; sort: number; is_won: boolean; is_lost: boolean; is_active: boolean }>('select * from deal_stages order by sort')).rows }))
@@ -20,6 +20,7 @@ export default async function Config() {
       <div><label className="label" htmlFor="cross_centre_policy">Cross-centre duplicate policy</label><select id="cross_centre_policy" name="cross_centre_policy" defaultValue={o.cross_centre_policy} className="input"><option value="first_touch_wins">First touch wins</option><option value="hq_decides">HQ decides each case</option></select></div>
       <div><label className="label" htmlFor="referral_window_days">Referral attribution window (days)</label><input id="referral_window_days" name="referral_window_days" type="number" defaultValue={o.referral_window_days} className="input" /></div>
       <div><label className="label" htmlFor="renewal_lead_days">Renewal deal created (days before access ends)</label><input id="renewal_lead_days" name="renewal_lead_days" type="number" defaultValue={o.renewal_lead_days} className="input" /></div>
+      <div className="md:col-span-2"><label className="label" htmlFor="website_url">Website (referral links, QR codes, checkout)</label><input id="website_url" name="website_url" type="url" defaultValue={o.website_url ?? ''} className="input" placeholder="https://" /></div>
     </ActionForm>
     <section className="panel p-4"><h2 className="text-[14px] font-semibold">Lifecycle labels</h2><p className="text-[13px] text-muted">Internal states are fixed; labels are what users see.</p><div className="mt-2 flex flex-wrap gap-2">{['ENQUIRY', 'PROSPECT', 'INTERESTED', 'DEAD', 'ENROLLED'].map((s) => <form key={s} action={lifecycleLabelAction} className="flex gap-1"><input type="hidden" name="state" value={s} /><input name="label" defaultValue={d.labels[s] ?? s[0] + s.slice(1).toLowerCase()} className="input h-8 w-32" aria-label={s} /><button className="btn btn-quiet h-8">Save</button></form>)}</div></section>
     <section className="space-y-3"><h2 className="text-[14px] font-semibold">Dispositions</h2>

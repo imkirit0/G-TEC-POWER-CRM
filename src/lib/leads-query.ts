@@ -35,7 +35,7 @@ export const QB_FIELDS: Record<string, FieldDef> = {
   created_at: { sql: 'v.created_at', kind: 'date', label: 'Created' }, last_call_at: { sql: 'v.last_call_at', kind: 'date', label: 'Last call' },
   next_followup_at: { sql: 'v.next_followup_at', kind: 'date', label: 'Next follow-up' }, closed_at: { sql: 'v.closed_at', kind: 'date', label: 'Closed' },
   is_customer: { sql: 'v.is_customer', kind: 'bool', label: 'Is customer' }, tags: { sql: 'v.tags', kind: 'tags', label: 'Tag' },
-  student_grade: { sql: 's.grade', kind: 'num', label: 'Student grade', student: true }, student_stream: { sql: 's.stream', kind: 'text', label: 'Student stream', student: true },
+  student_grade: { sql: 's.grade', kind: 'num', label: 'Student class', student: true }, student_stream: { sql: 's.stream', kind: 'text', label: 'Student stream', student: true },
   student_school: { sql: 's.school', kind: 'text', label: 'Student school', student: true },
 }
 export const QB_OPS = { eq: 'is', neq: 'is not', contains: 'contains', gt: 'greater / after', lt: 'less / before', empty: 'is empty', not_empty: 'is not empty' } as const
@@ -78,7 +78,7 @@ export const leadFilterSchema = z.object({
   q: text(80), owner: uuid, centre: uuid, district: uuid, list: uuid, batch: uuid,
   source: text(), l2: text(), l3: text(), l4: text(), tag: text(40), country: text(2),
   lifecycle: z.enum(['ENQUIRY', 'PROSPECT', 'INTERESTED', 'DEAD', 'ENROLLED']).optional().catch(undefined),
-  grade: z.coerce.number().int().min(8).max(12).optional().catch(undefined),
+  grade: z.coerce.number().int().min(1).max(12).optional().catch(undefined),
   rechurned: flag, junk: flag, touched: flag, opportunity: flag, pool: flag, unowned: flag,
   sla: z.enum(['15', '24', 'untouched']).optional().catch(undefined),
   from: z.iso.date().optional().catch(undefined), to: z.iso.date().optional().catch(undefined),

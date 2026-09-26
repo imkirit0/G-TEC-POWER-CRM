@@ -1,4 +1,4 @@
-// elessons.net forms + LMS events. Authenticated with the connection's API key (Bearer). Body: {event, phone, email, name, ...}
+// Website forms + LMS events. Authenticated with the connection's API key (Bearer). Body: {event, phone, email, name, ...}
 // events: lead (default) | demo_completed | checkout_started | checkout_abandoned | signup | lms_activity
 import { bearerHash, bodyHash, ok, readRaw, store } from '@/lib/webhooks.ts'
 export async function POST(req: Request) {

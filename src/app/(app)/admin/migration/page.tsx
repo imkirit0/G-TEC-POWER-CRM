@@ -4,8 +4,8 @@ import { tenant } from '@/lib/session.ts'
 import { salesmaxStartAction, salesmaxUploadAction } from '../../more-actions.ts'
 // MG-1..3 + reconciliation (PRD s15 step 4). Column names in the Salesmax export are UNKNOWN until a sample arrives (NEEDED.md);
 // the guesses below are placeholders and every column can be re-mapped here.
-const FIELDS: [string, string, RegExp][] = [['salesmax_id', 'Salesmax lead id (dedupe key)', /^id$|lead.?id|salesmax/i], ['phone', 'Phone (required)', /phone|mobile/i], ['name', 'Parent name', /^name|parent|contact/i], ['email', 'Email', /mail/i], ['city', 'City', /city/i], ['state', 'State', /state/i],
-  ['student_name', 'Student', /student|child/i], ['grade', 'Grade', /grade|class/i], ['sm_created_at', 'Created date', /creat|added/i], ['sm_owner', 'Owner (username)', /owner|assigned|user/i], ['sm_centre_code', 'Centre code (mapped team/page)', /centre|center|team|branch/i],
+const FIELDS: [string, string, RegExp][] = [['salesmax_id', 'Salesmax lead id (dedupe key)', /^id$|lead.?id|salesmax/i], ['phone', 'Phone (required)', /phone|mobile/i], ['name', 'Contact name', /^name|parent|contact/i], ['email', 'Email', /mail/i], ['city', 'City', /city/i], ['state', 'State', /state/i],
+  ['student_name', 'Student', /student|child/i], ['grade', 'Class / qualification', /grade|class|qualif/i], ['sm_created_at', 'Created date', /creat|added/i], ['sm_owner', 'Owner (username)', /owner|assigned|user/i], ['sm_centre_code', 'Centre code (mapped team/page)', /centre|center|team|branch/i],
   ['sm_lifecycle', 'Lifecycle', /lifecycle|stage|status/i], ['sm_last_disposition', 'Last disposition', /dispos|outcome/i], ['sm_next_followup', 'Next follow-up', /follow|next/i], ['sm_attempts', 'Attempts', /attempt|calls/i], ['sm_closed_reason', 'Closed reason', /reason/i],
   ['sm_source_l1', 'Source', /^source$|channel/i], ['sm_source_l2', 'Source page/account', /page|account/i], ['sm_source_l3', 'Campaign', /campaign/i], ['sm_source_l4', 'Ad/form', /^ad|form/i], ['sm_tags', 'Tags', /tag/i]]
 export default async function Migration({ searchParams }: { searchParams: Promise<{ batch?: string }> }) {

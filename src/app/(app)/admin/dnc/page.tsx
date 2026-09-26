@@ -11,7 +11,7 @@ export default async function Dnc() {
       <div><h1 className="text-[22px] font-semibold leading-tight">Do Not Contact</h1><p className="text-[13px] text-muted">Numbers here are rejected at ingestion from every source, for every centre.</p></div>
       {!d.ro && <ActionForm action={dncAddAction} submit="Add number" className="panel grid gap-3 p-4 sm:grid-cols-[14rem_1fr_auto] sm:items-end">
         <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" className="input" required /></div>
-        <div><label className="label" htmlFor="reason">Reason</label><input id="reason" name="reason" className="input" placeholder="Parent asked not to be contacted" /></div>
+        <div><label className="label" htmlFor="reason">Reason</label><input id="reason" name="reason" className="input" placeholder="Asked not to be contacted" /></div>
       </ActionForm>}
       <section className="panel overflow-x-auto"><table className="w-full">
         <thead className="border-b border-line"><tr><th className="th">Phone</th><th className="th">Reason</th><th className="th">Added</th><th className="th" /></tr></thead>

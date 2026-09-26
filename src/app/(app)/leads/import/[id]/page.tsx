@@ -4,8 +4,8 @@ import { ActionForm } from '@/components/form.tsx'
 import { tenant } from '@/lib/session.ts'
 import { startImportAction } from '../../actions.ts'
 
-const FIELDS = [['phone', 'Phone (required)', /phone|mobile|contact|whats/i], ['name', 'Parent name', /parent|^name|full.?name|lead/i], ['email', 'Email', /mail/i], ['city', 'City', /city|town/i],
-  ['state', 'State', /state/i], ['student_name', 'Student name', /student|child|kid/i], ['grade', 'Grade', /grade|class|std/i], ['stream', 'Stream', /stream/i], ['school', 'School', /school/i]] as const
+const FIELDS = [['phone', 'Phone (required)', /phone|mobile|contact|whats/i], ['name', 'Contact name', /parent|^name|full.?name|lead/i], ['email', 'Email', /mail/i], ['city', 'City', /city|town/i],
+  ['state', 'State', /state/i], ['student_name', 'Student name', /student|child|kid/i], ['grade', 'Class / qualification', /grade|class|std|qualif/i], ['stream', 'Stream', /stream/i], ['school', 'School / college', /school|college/i]] as const
 const OUTCOME: Record<string, string> = { created: 'Success', duplicate: 'Duplicate', dnc: 'Do Not Contact', invalid: 'Invalid' }
 
 export default async function ImportBatch({ params }: { params: Promise<{ id: string }> }) {

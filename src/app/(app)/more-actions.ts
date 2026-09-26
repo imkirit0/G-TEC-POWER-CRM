@@ -40,8 +40,10 @@ export async function paymentLinkAction(_: FormState, form: FormData): Promise<F
   const r = await run('/leads', '', () => tenant(async (db) => {
     const { rows: [x] } = await db.query<{ id: string }>('select app.request_payment($1) as id', [p.data.deal_id])
     const { rows: [d] } = await db.query<{ lead_id: string; centre: string | null; items: string[] }>("select d.lead_id, c.code as centre, coalesce(array_agg(i.description) filter (where i.id is not null), '{}') as items from deal_list d left join centres c on c.id = d.centre_id left join deal_items i on i.deal_id = d.id where d.id = $1 group by 1, 2", [p.data.deal_id])
-    // PLACEHOLDER: the real checkout URL parameters depend on the elessons.net vendor (NEEDED.md)
-    const base = process.env.CHECKOUT_BASE_URL ?? 'https://elessons.net/checkout'
+    // PLACEHOLDER: the real checkout URL parameters depend on the website's payment vendor (NEEDED.md)
+    const { rows: [o] } = await db.query<{ website_url: string | null }>('select website_url from orgs')
+    const base = process.env.CHECKOUT_BASE_URL ?? (o?.website_url ? `${o.website_url.replace(/\/$/, '')}/checkout` : null)
+    if (!base) throw new Error('NO_WEBSITE')
     link = `${base}?${new URLSearchParams({ ref: d!.centre ?? 'HQ', lead: d!.lead_id, payment: x!.id, items: d!.items.join('|') })}`
   }))
   return r?.error ? r : { ok: `Payment link: ${link}` }
@@ -66,12 +68,16 @@ export async function conversationAction(form: FormData) {
 }
 // ---- catalogue
 export async function catalogueItemAction(_: FormState, form: FormData): Promise<FormState> {
-  const p = z.object({ name: z.string().trim().min(2).max(120), grade: z.coerce.number().int().min(8).max(12), plan: z.enum(['all_subjects', 'single_subject']), stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']), subject: z.string().max(60).optional(), mentorship: z.literal('on').optional(), website_params: z.string().max(500).optional() }).safeParse(fields(form))
+  // programme + name + duration for any course; grade/plan/stream/subject/mentorship only describe eLessons items
+  const p = z.object({ programme: z.string().trim().min(1).max(60), name: z.string().trim().min(2).max(120), duration: z.string().trim().max(60).optional(),
+    grade: z.union([z.literal(''), z.coerce.number().int().min(8).max(12)]).optional(), plan: z.enum(['', 'all_subjects', 'single_subject']).optional(), stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']).optional(),
+    subject: z.string().max(60).optional(), mentorship: z.literal('on').optional(), website_params: z.string().max(500).optional() }).safeParse(fields(form))
   if (!p.success) return { error: p.error.issues[0]!.message }
   const d = p.data
   if (d.plan === 'single_subject' && !d.subject) return { error: 'Single-subject plans need a subject.' }
-  return run('/catalogue', 'Item added.', () => tenant((db, c) => db.query('insert into catalogue_items (org_id, name, grade, plan, stream, subject, mentorship, website_params) values ($1,$2,$3,$4,$5,$6,$7,$8)',
-    [c.org_id, d.name, d.grade, d.plan, d.stream || null, d.plan === 'single_subject' ? d.subject : null, !!d.mentorship, d.website_params ? Object.fromEntries(new URLSearchParams(d.website_params)) : {}])))
+  if (d.stream && !(d.grade === 11 || d.grade === 12)) return { error: 'Streams apply to Grade 11 and 12 only.' }
+  return run('/catalogue', 'Item added.', () => tenant((db, c) => db.query('insert into catalogue_items (org_id, programme, name, duration, grade, plan, stream, subject, mentorship, website_params) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+    [c.org_id, d.programme, d.name, d.duration || null, d.grade || null, d.plan || null, d.stream || null, d.plan === 'single_subject' ? d.subject : null, !!d.mentorship, d.website_params ? Object.fromEntries(new URLSearchParams(d.website_params)) : {}])))
 }
 export async function priceAction(_: FormState, form: FormData): Promise<FormState> {
   const p = z.object({ item_id: uuid, currency: z.enum(['INR', 'AED', 'SAR', 'QAR', 'KWD', 'OMR', 'BHD']), region: z.string().trim().max(40).optional(), amount: z.coerce.number().min(0).max(10_000_000) }).safeParse(fields(form))
@@ -174,7 +180,8 @@ export async function fallbackAction(form: FormData) {
 // ---- config
 export async function leadConfigAction(_: FormState, form: FormData): Promise<FormState> {
   const p = z.object({ cadence_days: z.string().regex(/^\d+(\s*,\s*\d+)*$/, 'Cadence: comma-separated day numbers'), calling_start: z.string().regex(/^\d\d:\d\d$/), calling_end: z.string().regex(/^\d\d:\d\d$/), working_days: z.array(z.coerce.number().int().min(1).max(7)),
-    sla_first_touch_minutes: z.coerce.number().int().min(1).max(1440), sla_untouched_hours: z.coerce.number().int().min(1).max(720), cross_centre_policy: z.enum(['first_touch_wins', 'hq_decides']), referral_window_days: z.coerce.number().int().min(1).max(365), renewal_lead_days: z.coerce.number().int().min(1).max(365) })
+    sla_first_touch_minutes: z.coerce.number().int().min(1).max(1440), sla_untouched_hours: z.coerce.number().int().min(1).max(720), cross_centre_policy: z.enum(['first_touch_wins', 'hq_decides']), referral_window_days: z.coerce.number().int().min(1).max(365), renewal_lead_days: z.coerce.number().int().min(1).max(365),
+    website_url: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Website: a full address starting with https://' })]) })
     .safeParse({ ...fields(form), working_days: form.getAll('working_days') })
   if (!p.success) return { error: p.error.issues[0]!.message }
   const d = { ...p.data, cadence_days: p.data.cadence_days.split(',').map((x) => Number(x.trim())) }

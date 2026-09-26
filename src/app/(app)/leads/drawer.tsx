@@ -3,6 +3,7 @@ import { DrawerKeys, LocalTime } from '@/components/client.tsx'
 import { Avatar, fmtPhone, Lifecycle } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
 import { ActionForm } from '@/components/form.tsx'
+import { levelLabel, LEVELS, splitLevel } from '@/lib/levels.ts'
 import { perms, tenant } from '@/lib/session.ts'
 import { createDealAction, customValuesAction, mergeAction, paymentLinkAction } from '../more-actions.ts'
 import { bulkAction, callOutcomeAction, completeTaskAction, contactAction, eraseAction, noteAction, repeatEnquiryAction, studentAction, taskAction } from './actions.ts'
@@ -19,12 +20,12 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
   if (!/^[0-9a-f-]{36}$/.test(id)) return null
   const d = await tenant(async (db, c) => {
     const { rows: [lead] } = await db.query(
-      `select v.*, u.display_name as owner_name, c.code as centre_code, c.name as centre_name, o.code as origin_code
-       from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id
+      `select v.*, u.display_name as owner_name, c.code as centre_code, c.name as centre_name, o.code as origin_code, k.programme || ' · ' || k.name as course
+       from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id left join catalogue_items k on k.id = v.course_item_id
        left join centres o on o.id = v.origin_centre_id where v.id = $1`, [id])
     if (!lead) return null
     const phones = await db.query<{ phone_e164: string; is_primary: boolean }>('select phone_e164, is_primary from lead_phone_list where lead_id = $1 order by is_primary desc', [id])
-    const students = await db.query<{ id: string; name: string; grade: number | null; stream: string | null; school: string | null }>('select id, name, grade, stream, school from students where lead_id = $1 order by created_at', [id])
+    const students = await db.query<{ id: string; name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null }>('select id, name, grade, qualification, stream, school from students where lead_id = $1 order by created_at', [id])
     const tasks = await db.query<{ id: string; type: string; title: string; due_at: Date; origin: string; status: string; owner: string | null }>(
         `select t.id, t.type, t.title, t.due_at, t.origin, t.status, u.display_name as owner from tasks t left join users u on u.id = t.owner_user_id
          where t.lead_id = $1 order by (t.status = 'open') desc, t.due_at desc limit 50`, [id])
@@ -37,7 +38,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     const deals = (await db.query<{ id: string; name: string; stage: string; status: string; amount: string; currency: string; student: string | null; lost_reason: string | null; kind: string; last_moved_at: Date }>('select d.id, d.name, d.stage, d.status, d.amount, d.currency, d.kind, d.lost_reason, d.last_moved_at, s.name as student from deal_list d left join students s on s.id = d.student_id where d.lead_id = $1 order by d.created_at desc', [id])).rows
     const payments = (await db.query<{ id: string; status: string; amount: string; currency: string; channel: string; created_at: Date }>('select id, status, amount, currency, channel, created_at from payments where lead_id = $1 order by created_at desc', [id])).rows
     const convs = (await db.query<{ id: string; status: string; last_message_at: Date | null; unread: number }>('select id, status, last_message_at, unread from conversations where lead_id = $1', [id])).rows
-    const prices = (await db.query<{ id: string; label: string }>("select p.id, i.name || ' · ' || p.currency || ' ' || p.amount || case when p.region <> '' then ' (' || p.region || ')' else '' end as label from prices p join catalogue_items i on i.id = p.item_id where p.is_active and i.is_active order by i.grade, i.name")).rows
+    const prices = (await db.query<{ id: string; label: string }>("select p.id, i.name || ' · ' || p.currency || ' ' || p.amount || case when p.region <> '' then ' (' || p.region || ')' else '' end as label from prices p join catalogue_items i on i.id = p.item_id where p.is_active and i.is_active order by i.programme, i.grade, i.name")).rows
     const props = (await db.query<{ key: string; label: string; type: string; options: string[] }>("select key, label, type, options from property_definitions where entity = 'lead' and is_active order by sort")).rows
     const canDeals = (await perms(db, ['deals.manage'] as const))['deals.manage'], canMerge = (await perms(db, ['leads.merge'] as const))['leads.merge']
     const canAssign = p['leads.assign'], canTransfer = p['leads.transfer'] && c.role !== 'CENTRE_ADMIN'
@@ -64,7 +65,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-surface/90 px-4 py-3 backdrop-blur">
       <Avatar name={l.name} size="lg" />
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]">{l.name ?? (l.anonymised_at ? 'Erased lead' : 'Unnamed parent')}</h2>
+        <h2 className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]">{l.name ?? (l.anonymised_at ? 'Erased lead' : 'Unnamed contact')}</h2>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px]">
           <Lifecycle state={l.lifecycle} />
           {l.closed_reason && <span className="chip text-muted">{l.closed_reason}</span>}
@@ -95,6 +96,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         <dl className="panel grid grid-cols-[6rem_1fr] gap-y-2 p-3.5">
           <dt className="text-muted">Owner</dt><dd>{l.owner_name ?? <span className="text-warn">Unassigned</span>}</dd>
           <dt className="text-muted">Centre</dt><dd>{l.centre_code ? `${l.centre_code} · ${l.centre_name}` : 'HQ pool'}</dd>
+          <dt className="text-muted">Interested in</dt><dd>{l.course ?? <span className="text-muted">Not sure yet</span>}</dd>
           <dt className="text-muted">Source</dt><dd>{[l.source_l1, l.source_l2, l.source_l3, l.source_l4].filter(Boolean).join(' › ') || <span className="text-muted">Hidden</span>}</dd>
           <dt className="text-muted">Attempts</dt><dd className="tabular-nums">{l.attempts}</dd>
           <dt className="text-muted">Next</dt><dd>{l.next_followup_at ? <LocalTime iso={l.next_followup_at.toISOString()} /> : '—'}</dd>
@@ -102,16 +104,16 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         <section className="panel p-3.5">
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Students</h3>
           {d.students.length === 0 && <p className="text-muted">No students yet.</p>}
-          <ul className="space-y-1">{d.students.map((s) => <li key={s.id}><span className="font-medium">{s.name}</span> <span className="text-muted">{s.grade ? `Grade ${s.grade}` : ''} {s.stream ?? ''} {s.school ? `· ${s.school}` : ''}</span></li>)}</ul>
+          <ul className="space-y-1">{d.students.map((s) => <li key={s.id}><span className="font-medium">{s.name}</span> <span className="text-muted">{levelLabel(s.grade, s.qualification)} {s.stream ?? ''} {s.school ? `· ${s.school}` : ''}</span></li>)}</ul>
           {editable && <details className="mt-2"><summary className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-brand"><I.plus className="h-3.5 w-3.5" />Add student</summary>
             <ActionForm action={studentAction} submit="Add student" className="mt-2 space-y-2">
               <input type="hidden" name="lead_id" value={id} />
               <input name="name" className="input" placeholder="Student name" aria-label="Student name" required />
               <div className="grid grid-cols-2 gap-2">
-                <select name="grade" className="input" aria-label="Grade" required>{[8, 9, 10, 11, 12].map((g) => <option key={g} value={g}>Grade {g}</option>)}</select>
+                <select name="level" className="input" aria-label="Class or qualification" required>{LEVELS.map((v) => { const lv = splitLevel(v); return <option key={v} value={v}>{levelLabel(lv.grade ? +lv.grade : null, lv.qualification)}</option> })}</select>
                 <select name="stream" className="input" aria-label="Stream (11-12)"><option value="">No stream</option><option>PCMB</option><option>PCMC</option><option>Commerce</option></select>
               </div>
-              <input name="school" className="input" placeholder="School" aria-label="School" /><input type="hidden" name="board" value="CBSE" />
+              <input name="school" className="input" placeholder="School / college" aria-label="School or college" />
             </ActionForm></details>}
         </section>
         <section className="panel p-3.5">
@@ -139,7 +141,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {editable && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Edit contact<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={contactAction} submit="Save" className="mt-2 space-y-2">
             <input type="hidden" name="lead_id" value={id} />
-            <input name="name" defaultValue={l.name ?? ''} className="input" placeholder="Parent name" aria-label="Parent name" />
+            <input name="name" defaultValue={l.name ?? ''} className="input" placeholder="Contact name" aria-label="Contact name" />
             <input name="email" type="email" defaultValue={l.email ?? ''} className="input" placeholder="Email" aria-label="Email" />
             <div className="grid grid-cols-2 gap-2"><input name="city" defaultValue={l.city ?? ''} className="input" placeholder="City" aria-label="City" /><input name="state" defaultValue={l.state ?? ''} className="input" placeholder="State" aria-label="State" /></div>
             <input name="language" defaultValue={l.language ?? ''} className="input" placeholder="Preferred language" aria-label="Preferred language" />
@@ -154,7 +156,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {editable && d.erase && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium text-danger">Erase lead<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={eraseAction} submit="Erase permanently" danger className="mt-2 space-y-2">
             <input type="hidden" name="lead_id" value={id} />
-            <p className="text-xs text-muted">Removes the parent&apos;s name, phone and email and the students&apos; names. Counts stay in reports. This cannot be undone.</p>
+            <p className="text-xs text-muted">Removes the contact&apos;s name, phone and email and the students&apos; names. Counts stay in reports. This cannot be undone.</p>
             <input name="reason" className="input" placeholder="Reason (required)" aria-label="Reason" required />
           </ActionForm></details>}
       </aside>

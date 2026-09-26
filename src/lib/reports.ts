@@ -7,7 +7,7 @@ export const PIVOTS = {
   campaign: { label: 'Campaign', expr: 'v.source_l3', filter: 'l3' }, ad: { label: 'Ad / form', expr: 'v.source_l4', filter: 'l4' },
   centre: { label: 'Centre', expr: 'c.code', filter: 'centre', id: 'v.current_centre_id' }, district: { label: 'District', expr: 'dt.code', filter: 'district', id: 'v.district_id' },
   user: { label: 'User', expr: 'u.display_name', filter: 'owner', id: 'v.owner_user_id' }, upload: { label: 'Upload batch', expr: 'b.filename', filter: 'batch', id: 'v.import_batch_id' },
-  tag: { label: 'Tag', expr: 't.tag', filter: 'tag' }, grade: { label: 'Grade', expr: 's.grade::text', filter: 'grade' }, country: { label: 'Country', expr: 'v.country', filter: 'country' },
+  tag: { label: 'Tag', expr: 't.tag', filter: 'tag' }, grade: { label: 'Class', expr: 's.grade::text', filter: 'grade' }, country: { label: 'Country', expr: 'v.country', filter: 'country' },
 } as const
 export type Pivot = keyof typeof PIVOTS
 

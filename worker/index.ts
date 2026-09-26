@@ -71,7 +71,7 @@ async function processOne(db: pg.PoolClient, deps: Deps, e: Record<string, any>)
         await db.query('select app.record_site_event($1, $2, $3, $4)', [e.id, type, m.id, JSON.stringify(p)])
         return { outcome: 'event', type, lead_id: m.id }
       }
-      raw = { ...p, source: { l1: p.source?.l1 ?? 'Website', l2: p.source?.l2 ?? p.form_name ?? p.utm_source ?? 'elessons.net', l3: p.utm_campaign, l4: p.utm_content }, referral_code: p.ref ?? p.referral_code ?? p.coupon }
+      raw = { ...p, source: { l1: p.source?.l1 ?? 'Website', l2: p.source?.l2 ?? p.form_name ?? p.utm_source ?? 'Website', l3: p.utm_campaign, l4: p.utm_content }, referral_code: p.ref ?? p.referral_code ?? p.coupon }
       break
     }
     case 'whatsapp': {

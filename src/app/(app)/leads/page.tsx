@@ -68,7 +68,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
           <table className="w-full">
             <thead><tr>
               <th className="th w-8">{data.perms.bulkSelect && <SelectAll name="ids" />}</th>
-              <th className="th">Parent</th><th className="th hidden md:table-cell">Stage</th><th className="th hidden lg:table-cell">Last outcome</th>
+              <th className="th">Contact</th><th className="th hidden md:table-cell">Stage</th><th className="th hidden lg:table-cell">Last outcome</th>
               <th className="th">Next follow-up</th><th className="th hidden md:table-cell">Owner</th>{data.wide && <th className="th hidden md:table-cell">Centre</th>}
               <th className="th hidden lg:table-cell">Source</th><th className="th hidden lg:table-cell">Created</th><th className="th" />
             </tr></thead>

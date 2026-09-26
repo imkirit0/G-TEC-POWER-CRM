@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_PHONE: "That doesn't look like a valid phone number. Include the country code for numbers outside your country.",
   DNC: 'This number is on the Do Not Contact list. It was not saved.',
   INVALID: 'Some fields are invalid. Check and try again.',
+  NO_WEBSITE: 'Set the website address in Lead configuration first.',
   UNKNOWN: 'Something went wrong. Nothing was saved. Try again.',
 }
 
