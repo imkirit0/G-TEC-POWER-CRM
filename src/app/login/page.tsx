@@ -39,7 +39,7 @@ function BrandPanel() {
     <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} aria-hidden="true" />
     <p className="wordmark relative text-[15px] tracking-[0.12em] text-white/70">Power <span className="text-accent">CRM</span></p>
     <div className="relative max-w-md">
-      <img src="/gtec-logo.png" alt="G-TEC Education" className="mb-10 h-28 w-auto rounded-xl shadow-2xl ring-1 ring-white/15" />
+      <img src="/gtec-logo-clear.png" alt="G-TEC Education" className="mb-10 h-28 w-auto drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]" />
       <h2 className="wordmark text-[52px] text-white">Every enquiry.<br /><span className="text-accent">Every centre.</span></h2>
       <p className="mt-5 text-[15px] leading-relaxed text-white/70">One pipeline for G-TEC Education — from the first Facebook lead to the enrolment receipt, across every centre and district.</p>
       <ul className="mt-8 space-y-3 text-[13.5px] text-white/85">

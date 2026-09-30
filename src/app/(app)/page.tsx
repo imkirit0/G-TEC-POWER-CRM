@@ -34,7 +34,7 @@ export default async function Dashboard() {
     <header className="relative overflow-hidden rounded-[var(--radius-panel)] px-5 py-6 text-white sm:px-7" style={{ background: 'radial-gradient(120% 140% at 0% 0%, #0a5bb0 0%, #014282 45%, #0b2344 100%)' }}>
       <svg viewBox="0 0 400 400" className="pointer-events-none absolute -right-24 -top-28 h-[360px] w-[360px] opacity-20" aria-hidden="true"><path d="M330 120A160 160 0 1 0 345 280" fill="none" stroke="#e31e25" strokeWidth="26" strokeLinecap="round" /></svg>
       <div className="relative flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-center gap-4"><Mark className="hidden h-12 w-12 shrink-0 drop-shadow-lg sm:block" /><div>
+        <div className="flex items-center gap-4"><Mark clear className="hidden h-14 w-14 shrink-0 sm:block" /><div>
           <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-white/60">{today} <span className="text-accent">·</span> Welcome back, {d.name.split(/\s+/)[0]}</p>
           <h1 className="wordmark mt-1 text-[30px] sm:text-[34px]">{d.wide ? 'Command center' : 'Dashboard'}</h1>
           <p className="mt-1.5 text-[13px] text-white/70">{d.wide ? 'Organisation-wide, live.' : 'Your centre, live.'} Every number opens the leads behind it.</p></div></div>
