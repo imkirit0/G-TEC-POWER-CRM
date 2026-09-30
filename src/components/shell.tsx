@@ -12,7 +12,7 @@ export function SideNav({ items }: { items: Item[] }) {
   const groups: [Item['group'], string][] = [['main', ''], ['secondary', 'Workspace'], ['admin', 'Admin']]
   return <nav aria-label="Primary" className="flex gap-1 overflow-x-auto px-2 pb-2 lg:block lg:space-y-4 lg:px-3 lg:pb-6">
     {groups.map(([g, title]) => { const list = items.filter((n) => n.group === g); if (!list.length) return null
-      return <div key={g} className="contents lg:block">{title && <p className="hidden px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-faint lg:block">{title}</p>}
+      return <div key={g} className="contents lg:block">{title && <p className="hidden px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white/40 lg:block">{title}</p>}
         <div className="contents lg:block lg:space-y-0.5">{list.map((n) => { const Icon = I[n.icon]; return <Link key={n.href} href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined} className="nav-item"><Icon /><span className="whitespace-nowrap">{n.label}</span></Link> })}</div></div> })}
   </nav>
 }

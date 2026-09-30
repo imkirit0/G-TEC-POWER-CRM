@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Avatar, Empty, money, Page, Stat, STATE_TONE } from '@/components/ui.tsx'
+import { Mark } from '@/components/logo.tsx'
+import { Avatar, Empty, money, Stat, STATE_TONE } from '@/components/ui.tsx'
 import { pct } from '@/lib/reports.ts'
 import { tenant } from '@/lib/session.ts'
 // HQ command center (brief s34) and centre dashboard (s35) from one query set; every card links to the list behind it.
@@ -23,12 +24,26 @@ export default async function Dashboard() {
     const meta = (await db.query<{ name: string; state: string; last_event_at: Date | null }>("select name, state, last_event_at from connection_list where kind = 'meta_page' order by last_event_at desc nulls last limit 5")).rows
     const { rows: [spend] } = await db.query(`select coalesce(sum(spend), 0)::float spend from campaign_spend where day >= now() - interval '30 days'`)
     const { rows: [m30] } = await db.query(`select count(*)::int leads, count(*) filter (where lifecycle in ('INTERESTED','ENROLLED') or became_opportunity_at is not null)::int interested, count(*) filter (where lifecycle = 'ENROLLED')::int enrolled, coalesce(sum(total_paid), 0)::float revenue from lead_list where campaign_id is not null and created_at > now() - interval '30 days'`)
-    return { k, wide, perf, users, integ, meta, spend: spend.spend as number, m30, role: c.role }
+    return { k, wide, perf, users, integ, meta, spend: spend.spend as number, m30, role: c.role, name: c.display_name }
   })
   const k = d.k, L = (q: string) => `/leads?${q}`
   const median = Math.max(1, Math.round(d.users.reduce((n, u) => n + u.open, 0) / Math.max(1, d.users.length)))
   const Section = ({ title, children, cols = 'grid-cols-3' }: { title: string; children: React.ReactNode; cols?: string }) => <section className="panel overflow-hidden"><h2 className="panel-head">{title}</h2><dl className={`grid ${cols} divide-x divide-line`}>{children}</dl></section>
-  return <Page title={d.wide ? 'Command center' : 'Dashboard'} sub={d.wide ? 'Organisation-wide, live. Every number opens the leads behind it.' : 'Your centre, live. Every number opens the leads behind it.'}>
+  const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date())
+  return <div className="space-y-5">
+    <header className="relative overflow-hidden rounded-[var(--radius-panel)] px-5 py-6 text-white sm:px-7" style={{ background: 'radial-gradient(120% 140% at 0% 0%, #0a5bb0 0%, #014282 45%, #0b2344 100%)' }}>
+      <svg viewBox="0 0 400 400" className="pointer-events-none absolute -right-24 -top-28 h-[360px] w-[360px] opacity-20" aria-hidden="true"><path d="M330 120A160 160 0 1 0 345 280" fill="none" stroke="#e31e25" strokeWidth="26" strokeLinecap="round" /></svg>
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4"><Mark className="hidden h-12 w-12 shrink-0 drop-shadow-lg sm:block" /><div>
+          <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-white/60">{today} <span className="text-accent">·</span> Welcome back, {d.name.split(/\s+/)[0]}</p>
+          <h1 className="wordmark mt-1 text-[30px] sm:text-[34px]">{d.wide ? 'Command center' : 'Dashboard'}</h1>
+          <p className="mt-1.5 text-[13px] text-white/70">{d.wide ? 'Organisation-wide, live.' : 'Your centre, live.'} Every number opens the leads behind it.</p></div></div>
+        <div className="flex flex-wrap gap-2">
+          <Link href={L('view=due')} className="btn h-9 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"><span className="num font-semibold">{k.due_today}</span> follow-ups today</Link>
+          {k.overdue > 0 && <Link href={L('view=overdue')} className="btn h-9 bg-accent text-white hover:bg-[#c8161d]"><span className="num font-semibold">{k.overdue}</span> overdue</Link>}
+        </div>
+      </div>
+    </header>
     <dl className="panel grid grid-cols-2 divide-x divide-y divide-line overflow-hidden sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
       <Stat label="Total leads" value={k.total} href={L('view=all')} /><Stat label="Today" value={k.today} href={L(`view=all&from=${new Date().toISOString().slice(0, 10)}`)} /><Stat label="Active" value={k.active} href={L('view=active')} />
       <Stat label="New" value={k.new} href={L('view=enquiry')} tone="text-brand" /><Stat label="Interested" value={k.interested} href={L('view=interested')} tone="text-ok" /><Stat label="Enrolled" value={k.enrolled} href={L('view=all&lifecycle=ENROLLED')} /><Stat label="Revenue" value={money(k.revenue)} href={L('view=customer')} />
@@ -51,5 +66,5 @@ export default async function Dashboard() {
         {d.integ.length === 0 && <li><Empty title={d.wide ? 'No connections yet' : 'Facebook page not connected'} hint={d.wide ? 'Centres connect their own pages; HQ sources are added under Integrations.' : 'Leads from your page will land here automatically once it is connected.'} icon="integrations" action={<Link href="/integrations" className="btn btn-primary h-8">Connect</Link>} /></li>}
         {!d.wide && d.meta.map((m) => <li key={m.name} className="px-4 py-2.5 text-[13px] text-muted">{m.name}: <span className={STATE_TONE[m.state]}>{m.state}</span>{m.last_event_at && ` · last lead ${m.last_event_at.toISOString().slice(0, 10)}`}</li>)}</ul></section>
     </div>
-  </Page>
+  </div>
 }

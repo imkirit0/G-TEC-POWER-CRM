@@ -3,10 +3,10 @@
 Operate-mode product UI: the tool should disappear into the task. Brand lives in precise details, not decoration. Everything below is in `src/app/globals.css` (`@theme` tokens + `@layer components`) and `src/components/ui.tsx`.
 
 ## Type
-Geist (via `next/font`), Geist Mono for ids/keys. Body 14px / 1.45, tabular numerals on by default. Scale: page title 22/600, panel head 13/600, body 13, table header 11/600 uppercase +0.06em, meta 12–11.5. Headings track -0.015em; big numbers -0.02em.
+Geist (via `next/font`), Geist Mono for ids/keys, Saira Condensed (`--font-display`, `.wordmark`) for the G-TEC wordmark, page titles and the login/dashboard hero. Body 14px / 1.45, tabular numerals on by default. Scale: page title 22/600, panel head 13/600, body 13, table header 11/600 uppercase +0.06em, meta 12–11.5. Headings track -0.015em; big numbers -0.02em.
 
 ## Color
-One cool-tinted neutral family (`canvas #f4f5f8`, `rail #eef0f4`, `surface #fff`, `sunken`, `line`, `ink`, `ink-2`, `muted`, `faint`). One accent: `brand #3557d6` (primary actions, current selection, focus ring, links). Semantic: `ok`, `warn`, `danger`, `info`, each with a `-soft` tint used for chips and banners. Lifecycle: Enquiry = brand, Prospect = warn, Interested/Enrolled = ok, Dead = muted.
+One cool-tinted neutral family (`canvas #f4f5f8`, `rail #eef0f4`, `surface #fff`, `sunken`, `line`, `ink`, `ink-2`, `muted`, `faint`). G-TEC Education palette sampled from the logo: `brand #014282` (logo blue: primary actions, selection, focus ring, links), `accent #e31e25` (cap red: current-nav marker, unread badge, overdue, brand stripe), `navy #0b2344`/`navy-2 #01315f` for the sidebar (`.rail`). The logo mark lives in `src/components/logo.tsx` (`Mark`, `Lockup`) and `public/icon.svg`. Semantic: `ok`, `warn`, `danger`, `info`, each with a `-soft` tint used for chips and banners. Lifecycle: Enquiry = brand, Prospect = warn, Interested/Enrolled = ok, Dead = muted.
 
 ## Surfaces and elevation
 Declared once per surface. Resting panels: `.panel` = white + 1px hairline ring, no shadow. Floating things (drawer, command palette, menus): `.float` = ring + tinted diffused shadow. Radii: controls 8, panels 12, floats 14. Avatars are squircles (30%) coloured deterministically from the name.

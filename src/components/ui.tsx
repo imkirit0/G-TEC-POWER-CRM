@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { I } from './icons.tsx'
 // Shared primitives. Every screen uses these so the vocabulary stays identical across the product.
 export function Page({ title, sub, action, children }: { title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return <div className="space-y-5"><header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-[22px] font-semibold leading-tight text-ink">{title}</h1>{sub && <p className="mt-1 max-w-[70ch] text-[13px] text-muted">{sub}</p>}</div>{action && <div className="flex flex-wrap items-center gap-2">{action}</div>}</header>{children}</div>
+  return <div className="space-y-5"><header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-none tracking-[0.005em] text-ink">{title}</h1>{sub && <p className="mt-1 max-w-[70ch] text-[13px] text-muted">{sub}</p>}</div>{action && <div className="flex flex-wrap items-center gap-2">{action}</div>}</header>{children}</div>
 }
 export function Table({ head, children, empty, emptyHint }: { head: string[]; children: React.ReactNode; empty?: string; emptyHint?: string }) {
   return <section className="panel overflow-hidden"><div className="overflow-x-auto"><table className="w-full"><thead><tr>{head.map((h, i) => <th key={i} className={`th ${h.startsWith('#') ? 'text-right' : ''}`}>{h.replace(/^#/, '')}</th>)}</tr></thead>
@@ -26,7 +26,7 @@ export function Seg({ items, current, hrefFor }: { items: [string, string][]; cu
   return <nav className="-mx-1 flex gap-0.5 overflow-x-auto px-1 py-0.5">{items.map(([k, l]) => <Link key={k} href={hrefFor(k)} aria-current={current === k ? 'page' : undefined} className="seg">{l}</Link>)}</nav>
 }
 // deterministic hue from a name: the same parent always gets the same colour
-const HUES = ['#3557d6', '#1f7a4d', '#a35d0a', '#7c3aed', '#0e7490', '#b8362f', '#4d7c0f', '#9d174d']
+const HUES = ['#014282', '#1f7a4d', '#a35d0a', '#7c3aed', '#0e7490', '#b8362f', '#4d7c0f', '#9d174d']
 export function Avatar({ name, size = 'md' }: { name: string | null | undefined; size?: 'sm' | 'md' | 'lg' }) {
   const n = (name ?? '?').trim(), init = n.split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('') || '?'
   let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0

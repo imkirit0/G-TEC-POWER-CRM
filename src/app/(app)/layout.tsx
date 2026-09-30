@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { Avatar } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
+import { Lockup } from '@/components/logo.tsx'
 import { Pwa } from '@/components/pwa.tsx'
 import { CommandPalette, SideNav } from '@/components/shell.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
@@ -25,16 +25,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <button className="rounded-md border border-white/50 px-2 py-0.5 text-[12px] transition-colors hover:bg-white/10">Exit</button>
         </form>
       )}
-      <aside className="border-b border-line bg-rail lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex items-center gap-2.5 px-4 py-3.5 lg:px-5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] bg-brand text-[12px] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">eL</span>
-          <div className="min-w-0 leading-tight"><Link href="/" className="block text-[14px] font-semibold tracking-[-0.01em]">G-TEC POWER CRM</Link><p className="truncate text-[11.5px] text-muted">{scope}</p></div>
-        </div>
+      <aside className="rail lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+        <div className="brand-stripe h-[3px]" />
+        <Link href="/" className="block px-4 py-3.5 lg:px-5 lg:py-5" aria-label="G-TEC POWER CRM home"><Lockup dark sub={scope || undefined} /></Link>
         <div className="lg:flex-1 lg:overflow-y-auto"><SideNav items={nav} /></div>
-        <div className="hidden items-center gap-2.5 border-t border-line px-4 py-3 lg:flex">
-          <Avatar name={claims.display_name} size="sm" />
-          <Link href="/account" className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{claims.display_name}</span><span className="block text-[11.5px] text-muted">{ROLE_LABEL[claims.role]}</span></Link>
-          <form action={logoutAction}><button className="btn btn-ghost h-8 w-8 px-0" aria-label="Sign out"><I.logout className="h-4 w-4" /></button></form>
+        <div className="hidden items-center gap-2.5 border-t border-white/10 px-4 py-3 lg:flex">
+          <span className="avatar h-7 w-7 bg-accent text-white" aria-hidden="true">{claims.display_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</span>
+          <Link href="/account" className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{claims.display_name}</span><span className="block text-[11.5px] text-white/55">{ROLE_LABEL[claims.role]}</span></Link>
+          <form action={logoutAction}><button className="btn btn-ghost h-8 w-8 px-0 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Sign out"><I.logout className="h-4 w-4" /></button></form>
         </div>
       </aside>
       <div className="min-w-0">
@@ -42,7 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <CommandPalette items={nav} />
           <div className="ml-auto flex items-center gap-1.5">
             <Pwa />
-            <Link href="/notifications" className="btn btn-ghost relative h-8 gap-1.5 px-2" aria-label={`${unread} unread notifications`}><I.bell className="h-4 w-4" /><span className="hidden sm:inline">Alerts</span>{unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">{unread}</span>}</Link>
+            <Link href="/notifications" className="btn btn-ghost relative h-8 gap-1.5 px-2" aria-label={`${unread} unread notifications`}><I.bell className="h-4 w-4" /><span className="hidden sm:inline">Alerts</span>{unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">{unread}</span>}</Link>
             <form action={logoutAction} className="lg:hidden"><button className="btn btn-ghost h-8">Sign out</button></form>
           </div>
         </header>
