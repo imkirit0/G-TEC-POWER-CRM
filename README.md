@@ -1,69 +1,111 @@
 # G-TEC POWER CRM
 
-Multi-tenant CRM for G-TEC POWER, replacing Salesmax. Spec: [docs/PRD.pdf](docs/PRD.pdf).
-One Next.js app + one Postgres database (+ one worker from Phase 1). Centre isolation is enforced by Postgres RLS.
+Lead and admissions CRM for **G-TEC Education**, replacing Salesmax. Every enquiry from every G-TEC centre (Facebook Lead Ads, WhatsApp, website forms, the API, bulk uploads) lands in one pipeline, is routed to the right centre and counsellor, and is followed up to enrolment and payment. All G-TEC courses are supported, with eLessons as one programme among them.
 
-**Status: all six phases built and tested locally (89 tests). Nothing is deployed and nothing has been run against live Meta, WhatsApp or a payment gateway.** What G-TEC must supply is in [NEEDED.md](docs/NEEDED.md); the itemised status is in [ROADMAP.md](docs/ROADMAP.md).
+One Next.js app, one Postgres database, one background worker. Centre isolation and contact privacy are enforced by Postgres row-level security, not by the app.
+
+Spec: [docs/PRD.pdf](docs/PRD.pdf) · What G-TEC must still supply: [docs/NEEDED.md](docs/NEEDED.md) · Per-requirement status: [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Where it runs
+
+| Part | Where |
+|---|---|
+| Web app | Vercel, region `bom1` (Mumbai), deployed from `main` |
+| Database | Supabase Postgres |
+| Worker (`pnpm worker`) | Not on Vercel. Must run as a separate long-lived Node process (imports, inbound events, exports, SLA and automation timers) |
+
+Meta, WhatsApp and payment integrations are built and tested against mocks; each needs its credentials (NEEDED.md) and a first live run.
+
+## Roles and what they see
+
+Sign in with **centre code + username + password**. HQ leaves the centre code blank; ASOs and Area Managers type their district code.
+
+| Role (label in app) | Internal role | Scope | Contact details (phone, email, WhatsApp) |
+|---|---|---|---|
+| Super Admin | `SUPERADMIN` | Whole organisation | Everything |
+| Admin Manager (HQ Admin) | `HQ_ADMIN` | Whole organisation | Everything |
+| PRO (HQ counsellor) | `HQ_COUNSELLOR` | Leads assigned to them | Everything |
+| ASO | `DISTRICT_MANAGER` | One district | **None** |
+| Area Manager | `DISTRICT_MANAGER` + `is_area_manager` | One district, same permissions as ASO | **None** |
+| Center Director | `CENTRE_ADMIN` | One centre | Full |
+| Counsellor | `COUNSELLOR` | Own leads in one centre (or all, per centre setting) | Full |
+
+- "None" means no digits at all: phone, alternate phones, email, WhatsApp number, DNC numbers and exports come back empty, and phone search is refused. This follows the `leads.view_phone` permission, enforced in the database views.
+- Every permission can be changed per role by the Super Admin under **Admin → Roles & permissions**.
+- HQ Admin and Super Admin must set up 2FA (any authenticator app).
+
+## What's in it
+
+- **Leads**: ingestion gate (E.164 phones, dedupe, cross-centre conflicts, Do Not Contact, consent), smart views, saved views, lead drawer with call outcome first on phones, bulk actions, transfers, merge, erasure.
+- **Follow-up engine**: dispositions, cadences, calling-hours clamp, 15-minute and 24-hour SLA alerts with HQ pull-back, rechurn of repeat enquiries.
+- **Routing**: HQ distribution rules, centre round-robin, workload panel.
+- **Pipeline and money**: opportunities kanban, course catalogue, payment links, payment webhooks, payouts.
+- **Conversations and automation**: WhatsApp inbox with 24-hour session windows, templates, broadcasts, automation rules.
+- **Reports and exports**: every dashboard number links to the leads behind it; exports are audited and phone-masked by permission.
+- **Admin**: districts, centres, users, permissions, lead configuration, custom properties, integrations, inbound event replay, Salesmax import, audit log, system health.
+- **PWA**: installable, with web push notifications.
+
+## Look and feel
+
+G-TEC Education branding: logo blue `#014282`, cap red `#e31e25`, navy sidebar. Official logo in `public/gtec-logo.png` (plus `gtec-logo-clear.png` for dark backgrounds) and the square icon in `public/icon.png`. Details in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Local setup
-Needs Node >= 23.6, pnpm, PostgreSQL 15+ running locally.
+
+Needs Node >= 23.6, pnpm and PostgreSQL 15+ running locally.
 ```sh
 pnpm install
 createdb elessons_dev && createdb elessons_test
 cp .env.example .env            # local trust auth works with the defaults
 pnpm db:migrate && pnpm db:seed
-pnpm test                       # 89 tests: isolation, ingestion, engine, integrations (mocked Meta/WhatsApp), must be green
+pnpm test                       # 98 tests (isolation, leads, engine, integrations, courses); must be green
 pnpm dev                        # web app
-pnpm worker                     # background worker (imports, inbound events, exports) in a second terminal
+pnpm worker                     # background worker, in a second terminal
 ```
-## Test accounts (development seed only)
 
-Every seeded account uses the same password: **`dev-only-password-1`** (change with `SEED_PASSWORD` before running `pnpm db:seed`). These accounts exist only in the dev/test databases; the seed refuses to run anywhere else.
+### Test accounts (development seed only)
 
-**HQ**: leave the centre code blank on the sign-in page. HQ Admin and Superadmin are asked to set up 2FA on first sign-in (scan the QR with any authenticator app).
+Every seeded account uses the password **`dev-only-password-1`** (override with `SEED_PASSWORD` before `pnpm db:seed`). The seed refuses to run on any database not ending in `_dev` or `_test`.
 
-| Role | Centre code | Username | Password |
-|---|---|---|---|
-| Superadmin | *(blank)* | `superadmin` | `dev-only-password-1` |
-| HQ Admin | *(blank)* | `hqadmin` | `dev-only-password-1` |
-| HQ Counsellor | *(blank)* | `hqcounsellor` | `dev-only-password-1` |
+| Role | Centre code field | Username |
+|---|---|---|
+| Super Admin | *(blank)* | `superadmin` |
+| HQ Admin | *(blank)* | `hqadmin` |
+| PRO | *(blank)* | `hqcounsellor` |
+| ASO | district code: `EKM`, `KKD`, `TVM`, `TSR` or `DXB` | `manager` |
+| Center Director | any centre, e.g. `EKM-07` | `admin` |
+| Counsellor | any centre, e.g. `EKM-07` | `counsellor1`, `counsellor2` |
 
-**District Managers**: type the district code in the centre-code field.
+Centres: `EKM-01`…`EKM-08`, `KKD-01`…`KKD-04`, `TVM-01`…`TVM-03`, `TSR-01`…`TSR-03`, `DXB-01`, `DXB-02`. Sample leads are in `EKM-07`, `EKM-01`, `KKD-03` and `DXB-01`. `EKM-07` round-robins new leads between its two counsellors; every other centre sends them to its Center Director. Area Managers are not seeded; create one under **Admin → Users**.
 
-| District | Centre code field | Username | Password |
-|---|---|---|---|
-| Ernakulam | `EKM` | `manager` | `dev-only-password-1` |
-| Kozhikode | `KKD` | `manager` | `dev-only-password-1` |
-| Thiruvananthapuram | `TVM` | `manager` | `dev-only-password-1` |
-| Thrissur | `TSR` | `manager` | `dev-only-password-1` |
-| Dubai | `DXB` | `manager` | `dev-only-password-1` |
+## Deploying a change
 
-**Centres**: every one of the 20 seeded centres has the same three accounts. Centre codes: `EKM-01`…`EKM-08`, `KKD-01`…`KKD-04`, `TVM-01`…`TVM-03`, `TSR-01`…`TSR-03`, `DXB-01`, `DXB-02`. Sample leads are seeded in `EKM-07`, `EKM-01`, `KKD-03` and `DXB-01`.
+1. **Database first.** Migrations are not run by Vercel. Apply new files in `db/migrations/` with `pnpm db:migrate` (uses `MIGRATE_DATABASE_URL`, the schema-owner connection). Code that needs a new column will fail until its migration is applied.
+2. **Then push to `main`.** Vercel builds and deploys the web app.
+3. Restart the worker if `worker/` changed.
 
-| Role | Centre code | Username | Password |
-|---|---|---|---|
-| Centre Admin | e.g. `EKM-07` | `admin` | `dev-only-password-1` |
-| Counsellor 1 | e.g. `EKM-07` | `counsellor1` | `dev-only-password-1` |
-| Counsellor 2 | e.g. `EKM-07` | `counsellor2` | `dev-only-password-1` |
-
-`EKM-07` is set to round-robin new leads between its two counsellors; every other centre sends new leads to its Centre Admin.
-
-Docs: [NEEDED](docs/NEEDED.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [SECURITY](docs/SECURITY.md) · [TESTING](docs/TESTING.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [INTEGRATIONS](docs/INTEGRATIONS.md) · [MIGRATION](docs/MIGRATION.md) · [ROADMAP](docs/ROADMAP.md)
+Full procedure, environment variables and backups: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [.env.example](.env.example).
 
 ## Webhook endpoints
+
 | Endpoint | Auth | Purpose |
 |---|---|---|
 | `GET/POST /api/webhooks/meta` | X-Hub-Signature-256 (app secret) | Lead Ads leadgen |
-| `GET/POST /api/webhooks/whatsapp` | X-Hub-Signature-256 | messages + delivery statuses |
-| `POST /api/webhooks/payment?gateway=generic|razorpay|stripe` | X-Signature = HMAC-SHA256(raw body, connection secret) | payment events |
-| `POST /api/webhooks/site` | Bearer API key | website forms, LMS events |
-| `POST /api/v1/leads` | Bearer API key | generic lead API |
+| `GET/POST /api/webhooks/whatsapp` | X-Hub-Signature-256 | Messages and delivery statuses |
+| `POST /api/webhooks/payment?gateway=generic\|razorpay\|stripe` | X-Signature = HMAC-SHA256(raw body, connection secret) | Payment events |
+| `POST /api/webhooks/site` | Bearer API key | Website forms, LMS events |
+| `POST /api/v1/leads` | Bearer API key | Generic lead API |
 
-Every endpoint verifies, stores the raw event, and returns; the worker processes it. Bodies over 1 MB are rejected (413).
+Every endpoint verifies the request, stores the raw event and returns; the worker processes it. Bodies over 1 MB are rejected (413).
+
+## Docs
+
+[ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [SECURITY](docs/SECURITY.md) · [DESIGN](docs/DESIGN.md) · [TESTING](docs/TESTING.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [INTEGRATIONS](docs/INTEGRATIONS.md) · [MIGRATION](docs/MIGRATION.md) (Salesmax) · [NEEDED](docs/NEEDED.md) · [ROADMAP](docs/ROADMAP.md)
 
 ## Troubleshooting
-- HQ Admin / Superadmin are asked for 2FA on every new session (TEN-9). Seed accounts set it up on first login with any authenticator app.
-- Import stuck on "running" or export stuck on "queued": the worker isn't running (`pnpm worker`).
-- `permission denied for table …` from the app: expected if you query outside `withTenant()`. The login role has no table grants by design.
-- Every page empty after login: `DATABASE_URL` points at a DB that was migrated but not seeded, or the user's centre/district is deactivated.
-- Tests pass suspiciously after a policy change: confirm the first test (`genuinely unprivileged`) ran. A superuser connection bypasses RLS.
+
+- **Every page errors after a deploy**: a migration in `db/migrations/` hasn't been applied to that database. Run `pnpm db:migrate`.
+- **Import stuck on "running" or export stuck on "queued"**: the worker isn't running.
+- **An ASO sees no phone numbers**: intended. Grant `See unmasked phone numbers` under Roles & permissions if that ever changes.
+- **`permission denied for table …`**: expected when querying outside `withTenant()`; the login role has no table grants by design.
+- **Every page empty after login**: the database was migrated but has no org/users, or the user's centre or district is deactivated.
+- **Tests pass suspiciously after a policy change**: confirm the first test (`genuinely unprivileged`) ran. A superuser connection bypasses RLS.
