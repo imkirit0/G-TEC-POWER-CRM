@@ -6,7 +6,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'sw
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' })
 const saira = Saira_Condensed({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-saira', display: 'swap' })
 
-export const metadata: Metadata = { title: { default: 'G-TEC POWER CRM', template: '%s · G-TEC POWER CRM' }, manifest: '/manifest.webmanifest', icons: { icon: '/icon.svg' } }
+export const metadata: Metadata = { title: { default: 'G-TEC POWER CRM', template: '%s · G-TEC POWER CRM' }, manifest: '/manifest.webmanifest', icons: { icon: '/icon.png', apple: '/icon.png' } }
 export const viewport: Viewport = { themeColor: '#01315f', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

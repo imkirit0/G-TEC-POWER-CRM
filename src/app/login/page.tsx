@@ -1,6 +1,6 @@
 'use client'
 import { useActionState } from 'react'
-import { Lockup, Mark } from '@/components/logo.tsx'
+import { Lockup } from '@/components/logo.tsx'
 import { loginAction } from './actions.ts'
 
 export default function LoginPage() {
@@ -37,9 +37,9 @@ function BrandPanel() {
   return <section className="rail relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12" style={{ background: 'radial-gradient(120% 90% at 0% 0%, #0a5bb0 0%, #014282 38%, #0b2344 100%)' }}>
     <svg viewBox="0 0 400 400" className="pointer-events-none absolute -right-40 -bottom-40 h-[640px] w-[640px] opacity-[0.16]" aria-hidden="true"><path d="M330 120A160 160 0 1 0 345 280" fill="none" stroke="#e31e25" strokeWidth="26" strokeLinecap="round" /></svg>
     <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '22px 22px' }} aria-hidden="true" />
-    <div className="relative"><Lockup dark /></div>
+    <p className="wordmark relative text-[15px] tracking-[0.12em] text-white/70">Power <span className="text-accent">CRM</span></p>
     <div className="relative max-w-md">
-      <Mark className="mb-8 h-16 w-16 drop-shadow-lg" />
+      <img src="/gtec-logo.png" alt="G-TEC Education" className="mb-10 h-28 w-auto rounded-xl shadow-2xl ring-1 ring-white/15" />
       <h2 className="wordmark text-[52px] text-white">Every enquiry.<br /><span className="text-accent">Every centre.</span></h2>
       <p className="mt-5 text-[15px] leading-relaxed text-white/70">One pipeline for G-TEC Education — from the first Facebook lead to the enrolment receipt, across every centre and district.</p>
       <ul className="mt-8 space-y-3 text-[13.5px] text-white/85">

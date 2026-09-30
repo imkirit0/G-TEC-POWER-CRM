@@ -9,6 +9,6 @@ self.addEventListener('fetch', (e) => {
 })
 self.addEventListener('push', (e) => {
   const d = e.data ? e.data.json() : { title: 'G-TEC POWER CRM', body: '' }
-  e.waitUntil(self.registration.showNotification(d.title, { body: d.body, data: { url: d.url ?? '/' }, icon: '/icon.svg', badge: '/icon.svg' }))
+  e.waitUntil(self.registration.showNotification(d.title, { body: d.body, data: { url: d.url ?? '/' }, icon: '/icon.png', badge: '/icon.png' }))
 })
 self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data?.url ?? '/')) })
