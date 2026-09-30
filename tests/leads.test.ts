@@ -191,6 +191,10 @@ describe('counsellor visibility and privacy toggles', () => {
     const { rows } = await owner.query("select permission_key from role_permissions where role = 'DISTRICT_MANAGER' and allowed and permission_key in ('leads.view_phone','exports.unmasked_phone')")
     assert.equal(rows.length, 0)
   })
+  test('HQ Admin and PRO keep every privacy permission', async () => {
+    const { rows } = await owner.query("select role, permission_key from role_permissions r join permissions p on p.key = r.permission_key where p.grp = 'privacy' and r.role in ('HQ_ADMIN','HQ_COUNSELLOR') and not r.allowed")
+    assert.deepEqual(rows, [])
+  })
 })
 
 describe('disposition engine drives lifecycle (TE-1..4)', () => {

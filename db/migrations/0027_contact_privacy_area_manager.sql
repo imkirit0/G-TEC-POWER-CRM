@@ -13,6 +13,19 @@ update public.role_permissions set allowed = false
 delete from public.permission_defaults
  where role = 'DISTRICT_MANAGER' and permission_key in ('leads.view_phone', 'exports.unmasked_phone');
 
+-- HQ roles see every number and detail: HQ Admin and PRO get every privacy permission, now and for
+-- new orgs (Super Admin already bypasses permission checks).
+insert into public.role_permissions (org_id, role, permission_key, allowed)
+  select o.id, r.role, p.key, true from public.orgs o cross join public.permissions p
+  cross join (values ('HQ_ADMIN'::public.app_role), ('HQ_COUNSELLOR'::public.app_role)) r(role)
+  where p.grp = 'privacy'
+on conflict (org_id, role, permission_key) do update set allowed = true;
+insert into public.permission_defaults (role, permission_key)
+  select r.role, p.key from public.permissions p
+  cross join (values ('HQ_ADMIN'::public.app_role), ('HQ_COUNSELLOR'::public.app_role)) r(role)
+  where p.grp = 'privacy'
+on conflict do nothing;
+
 -- 3. Area Manager: same scope and permissions as an ASO (one district), shown under its own title.
 --    ponytail: a title on DISTRICT_MANAGER, not a new app_role; split it into a real role (and repeat
 --    every DISTRICT_MANAGER scope rule for it) if AM permissions ever need to differ from ASO.
