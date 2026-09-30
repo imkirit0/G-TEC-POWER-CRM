@@ -33,5 +33,5 @@ export function Avatar({ name, size = 'md' }: { name: string | null | undefined;
   const color = HUES[h % HUES.length]!, dim = { sm: 'h-6 w-6 text-[10px]', md: 'h-8 w-8', lg: 'h-11 w-11 text-[14px]' }[size]
   return <span className={`avatar ${dim}`} style={{ background: color + '1a', color }} aria-hidden="true">{init}</span>
 }
-export const money = (n: number | string | null | undefined, cur = 'INR') => n == null ? '—' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(Number(n))
+export const money = (n: number | string | null | undefined, cur = 'INR') => n == null ? '-' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(Number(n))
 export const fmtPhone = (p: string | null | undefined) => p ? (parsePhoneNumberFromString(p)?.formatInternational() ?? p) : ''

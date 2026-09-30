@@ -31,7 +31,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
           {col.length === 0 && <li className="rounded-[10px] border border-dashed border-line-strong px-3 py-6 text-center text-[12px] text-faint">No deals</li>}</ul></section> })}</div>
     : <Table head={['Lead', 'Student', 'Stage', '#Amount', 'Owner', 'Centre', 'Expected close', 'Moved']} empty={d.deals.length ? undefined : 'No deals yet'} emptyHint="A deal is created automatically when a call outcome is positive, or from the Opportunities tab on a lead.">
         {d.deals.map((x) => <tr key={x.id}><td className="td"><Link href={`/leads?view=all&lead=${x.lead_id}&tab=opportunities`} className="font-medium hover:underline">{x.lead ?? x.name}</Link></td><td className="td">{x.student}</td><td className="td"><span className="chip">{x.stage}</span>{x.lost_reason && <span className="ml-1 text-xs text-danger">{x.lost_reason}</span>}</td>
-          <td className="td text-right tabular-nums">{money(x.amount, x.currency)}</td><td className="td">{x.owner}</td><td className="td">{x.centre}</td><td className="td">{x.expected_close ? x.expected_close.toISOString().slice(0, 10) : '—'}</td><td className="td"><LocalTime iso={x.last_moved_at.toISOString()} dateOnly /></td></tr>)}
+          <td className="td text-right tabular-nums">{money(x.amount, x.currency)}</td><td className="td">{x.owner}</td><td className="td">{x.centre}</td><td className="td">{x.expected_close ? x.expected_close.toISOString().slice(0, 10) : '-'}</td><td className="td"><LocalTime iso={x.last_moved_at.toISOString()} dateOnly /></td></tr>)}
       </Table>}
   </Page>
 }

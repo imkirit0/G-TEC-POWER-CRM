@@ -1,4 +1,4 @@
-// scrypt from node:crypto — no dependency. Format: scrypt$N$r$p$salt$hash (params stored so they can be raised later).
+// scrypt from node:crypto, no dependency. Format: scrypt$N$r$p$salt$hash (params stored so they can be raised later).
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 
 const N = 32768, r = 8, p = 1, KEYLEN = 64

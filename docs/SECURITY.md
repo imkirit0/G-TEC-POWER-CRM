@@ -37,7 +37,7 @@ The tenant DB role's identity is a transaction-local setting (`request.jwt.claim
 Role scope (`app.can_see`) × permission (`app.has_perm`). Centre Admins can create/disable only `COUNSELLOR`s in their own centre; nobody can change their own active flag; only Superadmin edits the matrix. `password_hash`, `totp_secret_enc`, lockout state and `sessions` are not selectable by any tenant role, including HQ.
 
 ## Audit
-`audit_log` rejects UPDATE/DELETE/TRUNCATE by trigger, even from the owner. Actor and scope are taken from claims, never from arguments. Logged now: login, failed login, logout, user create/disable/role change, password change/reset, district/centre create/edit, centre deactivation, permission changes, impersonation start/end. Retention target 2 years (PRD s14) — no purge job exists, so nothing is removed.
+`audit_log` rejects UPDATE/DELETE/TRUNCATE by trigger, even from the owner. Actor and scope are taken from claims, never from arguments. Logged now: login, failed login, logout, user create/disable/role change, password change/reset, district/centre create/edit, centre deactivation, permission changes, impersonation start/end. Retention target 2 years (PRD s14); no purge job exists, so nothing is removed.
 
 ## Phases 3-6
 - **2FA**: TOTP (RFC 6238) required for roles in `orgs.require_2fa_roles`; enforced by `requireClaims()` before any page or tenant query; secret AES-256-GCM encrypted; verified once per session.
@@ -50,7 +50,7 @@ Role scope (`app.can_see`) × permission (`app.has_perm`). Centre Admins can cre
 - **Automation**: rules are rows scoped org/district/centre; centres cannot edit or disable HQ rules (policy). Actions run inside the worker under `security definer` with no user input reaching SQL.
 - **Merge** is restricted to the same centre and to HQ Admin / Centre Admin with `leads.merge`.
 
-## Not yet implemented — must not be claimed
+## Not yet implemented (must not be claimed)
 | Item | PRD | Note |
 |---|---|---|
 | Per-IP rate limiting (login and webhooks) | s5 | per-account lockout exists; add at the edge/WAF |

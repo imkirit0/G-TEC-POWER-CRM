@@ -16,7 +16,7 @@ export default async function Exports() {
             {jobs.map((j) => <tr key={j.id}>
               <td className="td whitespace-nowrap"><LocalTime iso={j.requested_at.toISOString()} /></td><td className="td">{j.by}</td>
               <td className="td max-w-xs truncate text-xs text-muted">{Object.entries(j.filters).filter(([, v]) => v != null).map(([k, v]) => `${k}: ${Array.isArray(v) ? `${v.length} selected` : v}`).join(' · ')}</td>
-              <td className="td text-right tabular-nums">{j.row_count ?? '—'}</td><td className="td">{j.mask_phone ? 'Masked' : 'Full'}</td>
+              <td className="td text-right tabular-nums">{j.row_count ?? '-'}</td><td className="td">{j.mask_phone ? 'Masked' : 'Full'}</td>
               <td className="td"><span className={`chip ${j.status === 'done' ? 'text-ok' : j.status === 'failed' ? 'text-danger' : 'text-muted'}`} title={j.error ?? undefined}>{j.status}</span></td>
               <td className="td text-right">{j.status === 'done' && j.user_id === me && <a className="btn btn-quiet h-8" href={`/exports/${j.id}`}>Download</a>}</td>
             </tr>)}

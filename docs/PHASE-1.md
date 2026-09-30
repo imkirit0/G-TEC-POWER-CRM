@@ -1,4 +1,4 @@
-# Phase 1: lead tracking core — completion record (2026-09-21)
+# Phase 1: lead tracking core: completion record (2026-09-21)
 
 `[x]` = database + backend + authorization + UI + validation + errors + tests + audit all exist. `[~]` = works, with a stated gap. `[ ]` = not built.
 

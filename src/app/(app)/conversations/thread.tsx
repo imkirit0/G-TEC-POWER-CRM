@@ -26,7 +26,7 @@ export async function Thread({ id }: { id: string }) {
     </header>
     <ol className="flex-1 space-y-2 overflow-y-auto p-3">{d.msgs.map((m) => <li key={m.id} className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${m.direction === 'out' ? 'ml-auto bg-blue-50' : 'bg-canvas'}`}>
       {m.template_name && <p className="text-xs text-muted">template · {m.template_name}</p>}<p className="whitespace-pre-wrap">{m.body ?? `[${m.kind}]`}</p>
-      <p className="mt-1 text-right text-[11px] text-muted">{m.sender ?? (m.direction === 'in' ? 'Contact' : 'System')} · <LocalTime iso={m.created_at.toISOString()} /> · <span className={m.status === 'failed' ? 'text-danger' : ''}>{m.status}</span>{m.error && ` — ${m.error}`}</p></li>)}
+      <p className="mt-1 text-right text-[11px] text-muted">{m.sender ?? (m.direction === 'in' ? 'Contact' : 'System')} · <LocalTime iso={m.created_at.toISOString()} /> · <span className={m.status === 'failed' ? 'text-danger' : ''}>{m.status}</span>{m.error && `: ${m.error}`}</p></li>)}
       {d.msgs.length === 0 && <li className="text-sm text-muted">No messages yet.</li>}</ol>
     {!d.ro && <ActionForm action={sendMessageAction} submit="Send" className="space-y-2 border-t border-line p-3">
       <input type="hidden" name="lead_id" value={d.conv.lead_id} /><input type="hidden" name="connection_id" value={d.conv.connection_id} />

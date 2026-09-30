@@ -119,7 +119,7 @@ export async function createConnectionAction(_: FormState, form: FormData): Prom
     if (d.kind === 'whatsapp') await db.query("update connections set external_id = $2 where id = $1", [c!.id, d.phone_number_id]).catch(() => db.query('select app.update_connection($1, $2)', [c!.id, JSON.stringify({ config: { phone_number_id: d.phone_number_id } })]))
   }))
   if (r?.error) return r
-  return { ok: shownOnce ? `Connected. Copy this now — it is shown once: ${shownOnce}` : 'Connected.' }
+  return { ok: shownOnce ? `Connected. Copy this now (shown only once): ${shownOnce}` : 'Connected.' }
 }
 export async function connectionPatchAction(form: FormData) {
   const p = z.object({ id: uuid, status: z.enum(['connected', 'disabled']).optional(), pixel_id: z.string().max(40).optional(), ad_account_id: z.string().max(40).optional() }).parse(fields(form))

@@ -30,7 +30,7 @@ export function OutcomeForm({ leadId, timezone, dispositions, action }: { leadId
         <textarea name="note" rows={2} className="input h-auto py-2" placeholder={picked.note_required ? 'Note (required for this outcome)' : 'Note (optional)'} aria-label="Note" required={picked.note_required} />
         {!closes && picked.followup !== 'none' && (
           <label className="block text-sm">
-            <span className="label">{picked.followup === 'user' ? `Call back at (required, ${timezone})` : `Next follow-up (${timezone}) — leave empty to use the system schedule`}</span>
+            <span className="label">{picked.followup === 'user' ? `Call back at (required, ${timezone})` : `Next follow-up (${timezone}); leave empty to use the system schedule`}</span>
             <input type="datetime-local" name="followup" className="input sm:w-64" required={picked.followup === 'user'} />
           </label>
         )}

@@ -6,7 +6,7 @@ function key(): Buffer {
   if (k.length !== 32) throw new Error('ENCRYPTION_KEY must be 32 random bytes, base64 encoded (openssl rand -base64 32). See NEEDED.md')
   return k
 }
-// v1.<iv>.<tag>.<ciphertext>  — AES-256-GCM, versioned so the key can be rotated later
+// v1.<iv>.<tag>.<ciphertext>: AES-256-GCM, versioned so the key can be rotated later
 export function encrypt(plain: string): string {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key(), iv)
   const body = Buffer.concat([c.update(plain, 'utf8'), c.final()])

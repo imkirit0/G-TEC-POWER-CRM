@@ -41,7 +41,7 @@ function BrandPanel() {
     <div className="relative max-w-md">
       <img src="/gtec-logo-clear.png" alt="G-TEC Education" className="mb-10 h-28 w-auto drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]" />
       <h2 className="wordmark text-[52px] text-white">Every enquiry.<br /><span className="text-accent">Every centre.</span></h2>
-      <p className="mt-5 text-[15px] leading-relaxed text-white/70">One pipeline for G-TEC Education — from the first Facebook lead to the enrolment receipt, across every centre and district.</p>
+      <p className="mt-5 text-[15px] leading-relaxed text-white/70">One pipeline for G-TEC Education, from the first Facebook lead to the enrolment receipt, across every centre and district.</p>
       <ul className="mt-8 space-y-3 text-[13.5px] text-white/85">
         {['Leads land and route to the right centre in seconds', 'SLA timers so no student waits for a call back', 'Follow-ups, WhatsApp and payments on one screen'].map((t) => <li key={t} className="flex items-center gap-3"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{t}</li>)}
       </ul>

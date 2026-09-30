@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       {claims.read_only && (
         <form action={impersonateAction} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-warn px-4 py-1.5 text-[13px] font-medium text-white lg:col-span-2">
-          <I.alert className="h-4 w-4" /><span>Viewing as {claims.impersonating_centre_code} — read-only. Every action is audited.</span>
+          <I.alert className="h-4 w-4" /><span>Viewing as {claims.impersonating_centre_code} (read-only). Every action is audited.</span>
           <button className="rounded-md border border-white/50 px-2 py-0.5 text-[12px] transition-colors hover:bg-white/10">Exit</button>
         </form>
       )}

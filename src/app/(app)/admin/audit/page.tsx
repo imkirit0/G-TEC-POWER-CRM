@@ -28,7 +28,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
                 <td className="td whitespace-nowrap tabular-nums text-muted">{r.created_at.toISOString().slice(0, 19).replace('T', ' ')}</td>
                 <td className="td">{r.actor ?? 'System'}{r.impersonating && <span className="chip ml-1 text-warn">viewing as</span>}</td>
                 <td className="td font-medium">{r.action}</td>
-                <td className="td">{r.centre ?? '—'}</td>
+                <td className="td">{r.centre ?? '-'}</td>
                 <td className="td"><details><summary className="cursor-pointer text-xs text-muted">View</summary><pre className="mt-1 max-w-md overflow-x-auto text-xs">{JSON.stringify(r.metadata, null, 2)}</pre></details></td>
               </tr>
             ))}

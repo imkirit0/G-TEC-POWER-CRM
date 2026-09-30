@@ -20,7 +20,7 @@ export default async function Conversations({ searchParams }: { searchParams: Pr
       <ul className="panel divide-y divide-line">{rows.map((c) => { const left = c.session_expires_at ? Math.max(0, Math.round((+c.session_expires_at - Date.now()) / 3600e3)) : null
         return <li key={c.id}><Link href={`?inbox=${inbox}&tab=${tab}&id=${c.id}`} className={`block p-3 text-sm hover:bg-canvas ${sp.id === c.id ? 'bg-blue-50' : ''}`}>
           <div className="flex items-center gap-2"><Avatar name={c.lead ?? c.wa_id} size="sm" /><span className="truncate font-medium">{c.starred ? '★ ' : ''}{c.lead ?? c.wa_id}</span>{c.unread > 0 && <span className="rounded-full bg-brand px-1.5 text-xs text-white">{c.unread}</span>}<span className="ml-auto text-xs text-muted">{c.last_message_at && <LocalTime iso={c.last_message_at.toISOString()} />}</span></div>
-          <p className="truncate text-muted">{c.preview ?? '—'}</p><p className="text-xs text-muted">{left === null ? 'no session' : left > 0 ? `${left} h left` : 'expired'} · {c.status}{c.owner ? ` · ${c.owner}` : ''}</p></Link></li> })}
+          <p className="truncate text-muted">{c.preview ?? '-'}</p><p className="text-xs text-muted">{left === null ? 'no session' : left > 0 ? `${left} h left` : 'expired'} · {c.status}{c.owner ? ` · ${c.owner}` : ''}</p></Link></li> })}
         {rows.length === 0 && <li className="px-3 py-10 text-center text-[13px] text-muted">No conversations in this tab.</li>}</ul>
       {sp.id ? <Thread id={sp.id} /> : <div className="panel grid place-items-center p-8 text-[13px] text-muted">Pick a conversation to read it here.</div>}
     </div>

@@ -1,5 +1,5 @@
 // PRD s14: "Automated tests attempt cross-centre reads and must fail. Run on every deploy."
-// These connect as `elessons_app` — NOT the table owner, NOT superuser — because owners and
+// These connect as `elessons_app` (NOT the table owner, NOT superuser) because owners and
 // superusers bypass RLS and would make every assertion here meaningless.
 import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
@@ -39,7 +39,7 @@ test('the test connection is genuinely unprivileged', async () => {
   assert.notEqual(o.tableowner, 'elessons_app')
 })
 
-describe('Centre B attacking Centre A — every operation must fail safely', () => {
+describe('Centre B attacking Centre A: every operation must fail safely', () => {
   test('GET by id', () => withTenant(B, async (db) => {
     assert.equal((await db.query('select * from centres where id = $1', [centreA])).rowCount, 0)
     assert.equal((await db.query('select id from users where id = $1', [userA])).rowCount, 0)

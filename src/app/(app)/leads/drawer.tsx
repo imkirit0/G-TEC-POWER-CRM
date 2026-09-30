@@ -99,7 +99,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
           <dt className="text-muted">Interested in</dt><dd>{l.course ?? <span className="text-muted">Not sure yet</span>}</dd>
           <dt className="text-muted">Source</dt><dd>{[l.source_l1, l.source_l2, l.source_l3, l.source_l4].filter(Boolean).join(' › ') || <span className="text-muted">Hidden</span>}</dd>
           <dt className="text-muted">Attempts</dt><dd className="tabular-nums">{l.attempts}</dd>
-          <dt className="text-muted">Next</dt><dd>{l.next_followup_at ? <LocalTime iso={l.next_followup_at.toISOString()} /> : '—'}</dd>
+          <dt className="text-muted">Next</dt><dd>{l.next_followup_at ? <LocalTime iso={l.next_followup_at.toISOString()} /> : '-'}</dd>
         </dl>
         <section className="panel p-3.5">
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Students</h3>
@@ -129,7 +129,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {editable && d.owners.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Assign<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Assign" className="mt-2 space-y-2">
             <input type="hidden" name="op" value="assign" /><input type="hidden" name="ids" value={id} />
-            <select key={l.owner_user_id ?? ''} name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned — pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
+            <select key={l.owner_user_id ?? ''} name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned: pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
           </ActionForm></details>}
         {editable && d.centres.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Transfer to another centre<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Transfer" danger className="mt-2 space-y-2">
@@ -148,9 +148,9 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
           </ActionForm></details>}
         {d.props.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Custom properties<I.chevron className="h-4 w-4 text-faint" /></summary>
           {editable ? <ActionForm action={customValuesAction} submit="Save" className="mt-2 space-y-2"><input type="hidden" name="lead_id" value={id} />
-            {d.props.map((p) => <div key={p.key}><label className="label" htmlFor={`cp-${p.key}`}>{p.label}</label>{p.type === 'option' ? <select id={`cp-${p.key}`} name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input"><option value="">—</option>{p.options.map((o) => <option key={o}>{o}</option>)}</select>
+            {d.props.map((p) => <div key={p.key}><label className="label" htmlFor={`cp-${p.key}`}>{p.label}</label>{p.type === 'option' ? <select id={`cp-${p.key}`} name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input"><option value="">-</option>{p.options.map((o) => <option key={o}>{o}</option>)}</select>
               : <input id={`cp-${p.key}`} name={`cp:${p.key}`} type={p.type === 'number' ? 'number' : p.type === 'date' ? 'date' : p.type === 'phone' ? 'tel' : 'text'} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input" />}</div>)}</ActionForm>
-            : <dl className="mt-2 text-sm">{d.props.map((p) => <div key={p.key} className="flex gap-2"><dt className="text-muted">{p.label}</dt><dd>{(l.custom as Record<string, string>)[p.key] ?? '—'}</dd></div>)}</dl>}</details>}
+            : <dl className="mt-2 text-sm">{d.props.map((p) => <div key={p.key} className="flex gap-2"><dt className="text-muted">{p.label}</dt><dd>{(l.custom as Record<string, string>)[p.key] ?? '-'}</dd></div>)}</dl>}</details>}
         {editable && d.canMerge && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Merge another lead into this one<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={mergeAction} submit="Merge" danger className="mt-2 space-y-2"><input type="hidden" name="winner_id" value={id} /><p className="text-xs text-muted">Both timelines are kept. The other lead's phones, students, tasks and deals move here. Same centre only.</p><input name="loser_id" className="input font-mono text-xs" placeholder="Other lead id (from its URL)" aria-label="Other lead id" required /></ActionForm></details>}
         {editable && d.erase && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium text-danger">Erase lead<I.chevron className="h-4 w-4 text-faint" /></summary>

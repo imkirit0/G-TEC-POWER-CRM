@@ -1,4 +1,4 @@
-# NEEDED.md — what G-TEC must supply before this goes live
+# NEEDED.md: what G-TEC must supply before this goes live
 
 Everything below is either a **placeholder value currently in the code/config**, a **credential the code reads from the environment**, or a **business decision the PRD left open**. Each item says where it is used and what happens until it is provided. Fill in the `→` lines and hand this back.
 
@@ -12,11 +12,11 @@ Everything below is either a **placeholder value currently in the code/config**,
 | `APP_URL` | OAuth redirect URI (`<APP_URL>/integrations/meta/callback`), must be whitelisted in the Meta app | derived from the request host | |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | push notifications (WS-14). Generate: `npx web-push generate-vapid-keys` | in-app alerts work; no push | |
 | `CHECKOUT_BASE_URL` | "Payment link" button (DL-7) | defaults to `https://elessons.net/checkout` with placeholder query parameters (see §3) | |
-| `EMAIL_*` | automation action `send_email` | queued deliveries are marked failed with `EMAIL_PROVIDER_NOT_CONFIGURED` (visible in System health) — pick a provider (SES / Postmark / SendGrid) and implement `src/lib/email.ts` | |
+| `EMAIL_*` | automation action `send_email` | queued deliveries are marked failed with `EMAIL_PROVIDER_NOT_CONFIGURED` (visible in System health). Pick a provider (SES / Postmark / SendGrid) and implement `src/lib/email.ts` | |
 | `STORAGE_*` (S3-compatible bucket) | documents, voice notes, export files | exports are written to local disk (`EXPORT_DIR`); Documents tab is empty | |
 | `DATABASE_URL`, `WORKER_DATABASE_URL`, `MIGRATE_DATABASE_URL` | production Postgres (Supabase or other), three roles: `elessons_app` (no grants), `elessons_worker` (bypass RLS), owner | local trust auth | |
 
-## 2. Meta / WhatsApp approvals (start now — outside engineering control, gates Phases 3 and 5)
+## 2. Meta / WhatsApp approvals (start now; outside engineering control, gates Phases 3 and 5)
 
 - Meta **App Review** for: `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `leads_retrieval`, `pages_manage_ads`, `ads_read`, `business_management`. → status:
 - Meta **Business Verification**. → status:
@@ -69,7 +69,7 @@ Everything below is either a **placeholder value currently in the code/config**,
 
 ## 6. Legal and operations (launch requirements per PRD §14)
 
-- Legal review against India's DPDP Act and UAE data protection law (parent as data subject, minors' data, consent capture, erasure). Erasure anonymises the lead; free-text notes written before erasure remain in the immutable activity log — confirm whether that is acceptable or note redaction must be designed. → :
+- Legal review against India's DPDP Act and UAE data protection law (parent as data subject, minors' data, consent capture, erasure). Erasure anonymises the lead; free-text notes written before erasure remain in the immutable activity log. Confirm whether that is acceptable or note redaction must be designed. → :
 - Production hosting choice (Supabase project or other Postgres; Node host for the web app; a long-running host for the worker). → :
 - Backups: daily + PITR, RPO/RTO targets, quarterly restore drill owner. Nothing is configured. → :
 - Error tracking / uptime monitoring vendor (webhook endpoints need 99.9% availability monitoring). → :

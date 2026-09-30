@@ -87,7 +87,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
                     <td className="td hidden md:table-cell"><Lifecycle state={r.lifecycle} /></td>
                     <td className="td hidden text-muted lg:table-cell">{r.closed_reason ?? r.disposition ?? (r.attempts ? '' : <span className="text-faint">Never picked</span>)}</td>
                     <td className={`td whitespace-nowrap ${overdue ? 'font-medium text-danger' : ''}`}>
-                      {r.next_followup_at ? <span className="inline-flex items-center gap-1.5">{overdue && <I.clock className="h-3.5 w-3.5" />}<LocalTime iso={r.next_followup_at.toISOString()} /><span title={r.next_followup_origin === 'user' ? 'Set by a user' : 'Set by the system'} className={`h-1.5 w-1.5 rounded-full ${r.next_followup_origin === 'user' ? 'bg-ink' : 'border border-faint'}`} /></span> : <span className="text-faint">—</span>}
+                      {r.next_followup_at ? <span className="inline-flex items-center gap-1.5">{overdue && <I.clock className="h-3.5 w-3.5" />}<LocalTime iso={r.next_followup_at.toISOString()} /><span title={r.next_followup_origin === 'user' ? 'Set by a user' : 'Set by the system'} className={`h-1.5 w-1.5 rounded-full ${r.next_followup_origin === 'user' ? 'bg-ink' : 'border border-faint'}`} /></span> : <span className="text-faint">-</span>}
                     </td>
                     <td className="td hidden md:table-cell">{r.owner_name ?? <span className="chip text-warn">Unassigned</span>}</td>
                     {data.wide && <td className="td hidden md:table-cell"><span className="font-medium">{r.centre_code ?? <span className="text-muted">HQ pool</span>}</span></td>}

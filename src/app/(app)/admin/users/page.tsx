@@ -23,9 +23,9 @@ export default async function Users() {
         <ActionForm action={createUserAction} submit="Create user" className="panel grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6 lg:items-end">
           <div><label className="label" htmlFor="role">Role</label><select id="role" name="role" className="input">{roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
           {hq && <div><label className="label" htmlFor="centre_id">Centre (Center Director, Counsellor)</label>
-            <select id="centre_id" name="centre_id" className="input"><option value="">—</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>}
+            <select id="centre_id" name="centre_id" className="input"><option value="">-</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>}
           {hq && <div><label className="label" htmlFor="district_id">District (ASO)</label>
-            <select id="district_id" name="district_id" className="input"><option value="">—</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>}
+            <select id="district_id" name="district_id" className="input"><option value="">-</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>}
           <div><label className="label" htmlFor="username">Username</label><input id="username" name="username" className="input" required autoCapitalize="none" /></div>
           <div><label className="label" htmlFor="display_name">Full name</label><input id="display_name" name="display_name" className="input" required /></div>
           <div><label className="label" htmlFor="password">Temporary password</label><input id="password" name="password" type="password" className="input" required minLength={10} autoComplete="new-password" /></div>

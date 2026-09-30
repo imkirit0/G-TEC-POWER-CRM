@@ -20,7 +20,7 @@ pnpm worker                     # background worker (imports, inbound events, ex
 
 Every seeded account uses the same password: **`dev-only-password-1`** (change with `SEED_PASSWORD` before running `pnpm db:seed`). These accounts exist only in the dev/test databases; the seed refuses to run anywhere else.
 
-**HQ** — leave the centre code blank on the sign-in page. HQ Admin and Superadmin are asked to set up 2FA on first sign-in (scan the QR with any authenticator app).
+**HQ**: leave the centre code blank on the sign-in page. HQ Admin and Superadmin are asked to set up 2FA on first sign-in (scan the QR with any authenticator app).
 
 | Role | Centre code | Username | Password |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Every seeded account uses the same password: **`dev-only-password-1`** (change w
 | HQ Admin | *(blank)* | `hqadmin` | `dev-only-password-1` |
 | HQ Counsellor | *(blank)* | `hqcounsellor` | `dev-only-password-1` |
 
-**District Managers** — type the district code in the centre-code field.
+**District Managers**: type the district code in the centre-code field.
 
 | District | Centre code field | Username | Password |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Every seeded account uses the same password: **`dev-only-password-1`** (change w
 | Thrissur | `TSR` | `manager` | `dev-only-password-1` |
 | Dubai | `DXB` | `manager` | `dev-only-password-1` |
 
-**Centres** — every one of the 20 seeded centres has the same three accounts. Centre codes: `EKM-01`…`EKM-08`, `KKD-01`…`KKD-04`, `TVM-01`…`TVM-03`, `TSR-01`…`TSR-03`, `DXB-01`, `DXB-02`. Sample leads are seeded in `EKM-07`, `EKM-01`, `KKD-03` and `DXB-01`.
+**Centres**: every one of the 20 seeded centres has the same three accounts. Centre codes: `EKM-01`…`EKM-08`, `KKD-01`…`KKD-04`, `TVM-01`…`TVM-03`, `TSR-01`…`TSR-03`, `DXB-01`, `DXB-02`. Sample leads are seeded in `EKM-07`, `EKM-01`, `KKD-03` and `DXB-01`.
 
 | Role | Centre code | Username | Password |
 |---|---|---|---|

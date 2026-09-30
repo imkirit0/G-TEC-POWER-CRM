@@ -1,5 +1,5 @@
 // The ONLY way application code reaches tenant data. Every query runs as the unprivileged
-// `authenticated` role with this request's claims, so Postgres RLS is the boundary — not the caller.
+// `authenticated` role with this request's claims, so Postgres RLS is the boundary, not the caller.
 import pg from 'pg'
 
 export type Role = 'SUPERADMIN' | 'HQ_ADMIN' | 'HQ_COUNSELLOR' | 'DISTRICT_MANAGER' | 'CENTRE_ADMIN' | 'COUNSELLOR'

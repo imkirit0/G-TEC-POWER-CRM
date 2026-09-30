@@ -34,4 +34,4 @@ export function funnelQuery(pivot: Pivot, filters: unknown, scope?: Scope) {
           where ${where} group by 1, 2 order by total desc limit 500`,
   }
 }
-export const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 1000) / 10}%` : '—')
+export const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 1000) / 10}%` : '-')

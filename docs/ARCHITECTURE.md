@@ -12,7 +12,7 @@ Browser (PWA) ─▶ Next.js App Router (server components + server actions)
                      ▼
                PostgreSQL ── RLS policies ── app.can_see(org, district, centre)
                      ▲
-        Worker (Phase 1+) as `elessons_worker` (BYPASSRLS) — the only RLS-exempt principal (PRD s13)
+        Worker (Phase 1+) as `elessons_worker` (BYPASSRLS), the only RLS-exempt principal (PRD s13)
 ```
 No microservices, no Redis, no ORM. SQL is the domain language here because the security model lives in SQL.
 
@@ -21,7 +21,7 @@ No microservices, no Redis, no ORM. SQL is the domain language here because the 
 |---|---|---|
 | 1 | **RLS keyed on per-request claims**, app connects as a non-owner, non-superuser role | Owners and superusers bypass RLS. If the app were the owner, every policy would be decorative. |
 | 2 | **Opaque DB-backed sessions, not JWTs.** Claims are rebuilt from `users`/`centres` on every request by `app.auth_session()` | Disabling a user or centre takes effect on the next request. A JWT would stay valid until expiry. Cost: one indexed lookup per request. |
-| 3 | **Own credential layer instead of Supabase Auth** | The PRD identity is `(centre code, username)`, unique per centre, with lockout and forced 2FA for HQ. Supabase Auth identities are email-global. "Supabase Auth where appropriate" — here it is not. Supabase remains the target for Postgres, Storage and Realtime; role names (`anon`, `authenticated`, `service_role`) and the `request.jwt.claims` GUC match Supabase/PostgREST so the migrations run there unchanged. |
+| 3 | **Own credential layer instead of Supabase Auth** | The PRD identity is `(centre code, username)`, unique per centre, with lockout and forced 2FA for HQ. Supabase Auth identities are email-global. "Supabase Auth where appropriate": here it is not. Supabase remains the target for Postgres, Storage and Realtime; role names (`anon`, `authenticated`, `service_role`) and the `request.jwt.claims` GUC match Supabase/PostgREST so the migrations run there unchanged. |
 | 4 | **Sensitive writes go through `SECURITY DEFINER` functions** (`app.create_user`, `app.deactivate_centre`, …) that re-check scope and permission themselves | `password_hash` is not granted to `authenticated` at all; functions make the audit write atomic with the change. |
 | 5 | **Permissions are rows** (`permissions`, `role_permissions`), checked in SQL by `app.has_perm()` | TEN-7. Roles are a fixed enum; what each role may do is data, editable by Superadmin. |
 | 6 | **Impersonation is read-only in the database** (`read_only` claim checked by every write policy/function) | A UI-only banner is not a control. |
