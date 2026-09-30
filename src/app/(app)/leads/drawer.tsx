@@ -83,7 +83,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
       {/* LEFT RAIL (WS-5) */}
       <aside className="order-2 space-y-3 text-[13px] lg:order-1">
         <section className="panel space-y-2.5 p-3.5">
-          {d.phones.map((p) => (
+          {d.phones.filter((p) => p.phone_e164).map((p) => (
             <div key={p.phone_e164} className="flex items-center gap-2">
               <span className="num flex-1 font-medium">{fmtPhone(p.phone_e164)}</span>
               {d.viewPhone && <><a className="btn btn-quiet h-7 w-7 px-0" href={`tel:${p.phone_e164}`} aria-label="Call"><I.phone className="h-3.5 w-3.5" /></a><a className="btn btn-quiet h-7 w-7 px-0" href={`https://wa.me/${p.phone_e164.slice(1)}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><I.whatsapp className="h-3.5 w-3.5" /></a></>}

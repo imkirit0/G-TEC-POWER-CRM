@@ -10,12 +10,12 @@ import { NAV } from './nav.ts'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const claims = await requireClaims()
-  const { scope, nav, unread } = await tenant(async (db) => {
+  const { scope, nav, unread, roleLabel } = await tenant(async (db) => {
     const keys = [...new Set(NAV.map((n) => n.perm).filter((k): k is string => !!k))]
     const p = await perms(db, keys)
     const { rows: [s] } = await db.query<{ label: string }>(`select coalesce((select code || ' · ' || name from centres where id = app.centre_id()), (select code || ' · ' || name from districts where id = app.district_id()), (select name from orgs where id = app.org_id())) as label`)
-    const { rows: [u] } = await db.query<{ n: number }>('select count(*)::int n from notifications where read_at is null')
-    return { scope: s?.label ?? '', unread: u!.n, nav: NAV.filter((n) => (!n.perm || p[n.perm]) && (!n.roles || n.roles.includes(claims.role))) }
+    const { rows: [u] } = await db.query<{ n: number; am: boolean }>('select count(*)::int n, (select is_area_manager from users where id = app.uid()) am from notifications where read_at is null')
+    return { scope: s?.label ?? '', unread: u!.n, roleLabel: ROLE_LABEL[u!.am ? 'AREA_MANAGER' : claims.role], nav: NAV.filter((n) => (!n.perm || p[n.perm]) && (!n.roles || n.roles.includes(claims.role))) }
   })
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="lg:flex-1 lg:overflow-y-auto"><SideNav items={nav} /></div>
         <div className="hidden items-center gap-2.5 border-t border-white/10 px-4 py-3 lg:flex">
           <span className="avatar h-7 w-7 bg-accent text-white" aria-hidden="true">{claims.display_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</span>
-          <Link href="/account" className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{claims.display_name}</span><span className="block text-[11.5px] text-white/55">{ROLE_LABEL[claims.role]}</span></Link>
+          <Link href="/account" className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium">{claims.display_name}</span><span className="block text-[11.5px] text-white/55">{roleLabel}</span></Link>
           <form action={logoutAction}><button className="btn btn-ghost h-8 w-8 px-0 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Sign out"><I.logout className="h-4 w-4" /></button></form>
         </div>
       </aside>

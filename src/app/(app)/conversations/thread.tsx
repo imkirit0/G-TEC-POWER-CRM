@@ -6,7 +6,7 @@ import { conversationAction, sendMessageAction } from '../more-actions.ts'
 export async function Thread({ id }: { id: string }) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null
   const d = await tenant(async (db, c) => {
-    const { rows: [conv] } = await db.query('select c.*, v.name as lead, v.primary_phone from conversations c left join lead_list v on v.id = c.lead_id where c.id = $1', [id])
+    const { rows: [conv] } = await db.query("select c.*, case when app.has_perm('leads.view_phone') then c.wa_id end as wa_id, v.name as lead, v.primary_phone from conversations c left join lead_list v on v.id = c.lead_id where c.id = $1", [id])  // later wa_id column wins: masked
     if (!conv) return null
     const msgs = (await db.query<{ id: string; direction: string; kind: string; body: string | null; template_name: string | null; status: string; created_at: Date; sender: string | null; error: string | null }>('select m.id, m.direction, m.kind, m.body, m.template_name, m.status, m.created_at, m.error, u.display_name as sender from messages m left join users u on u.id = m.sent_by where m.conversation_id = $1 order by m.id desc limit 200', [id])).rows.reverse()
     const templates = (await db.query<{ id: string; name: string; body: string }>("select id, name, body from templates where status = 'approved' order by name")).rows
@@ -18,7 +18,7 @@ export async function Thread({ id }: { id: string }) {
   const live = d.conv.session_expires_at && new Date(d.conv.session_expires_at) > new Date()
   return <section className="panel flex min-h-[60vh] flex-col">
     <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-sm">
-      <Link href={`/leads?view=all&lead=${d.conv.lead_id}`} className="font-medium hover:underline">{d.conv.lead ?? d.conv.wa_id}</Link><span className="text-muted">{d.conv.primary_phone}</span>
+      <Link href={`/leads?view=all&lead=${d.conv.lead_id}`} className="font-medium hover:underline">{d.conv.lead ?? d.conv.wa_id ?? 'WhatsApp contact'}</Link><span className="text-muted">{d.conv.primary_phone}</span>
       {!d.ro && <form action={conversationAction} className="ml-auto flex gap-1"><input type="hidden" name="id" value={id} />
         <select name="owner" defaultValue={d.conv.owner_user_id ?? ''} className="input h-8 w-auto" aria-label="Owner"><option value="">Unassigned</option>{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
         <select name="status" defaultValue={d.conv.status} className="input h-8 w-auto" aria-label="Status"><option value="open">Open</option><option value="awaiting">Awaiting</option><option value="resolved">Resolved</option></select>

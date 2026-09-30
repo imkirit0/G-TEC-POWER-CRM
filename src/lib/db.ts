@@ -4,7 +4,7 @@ import pg from 'pg'
 
 export type Role = 'SUPERADMIN' | 'HQ_ADMIN' | 'HQ_COUNSELLOR' | 'DISTRICT_MANAGER' | 'CENTRE_ADMIN' | 'COUNSELLOR'
 // Display names only; the codes above stay the database enum.
-export const ROLE_LABEL: Record<string, string> = { SUPERADMIN: 'Super Admin', HQ_ADMIN: 'Admin Manager', HQ_COUNSELLOR: 'PRO', DISTRICT_MANAGER: 'ASO', CENTRE_ADMIN: 'Center Director', COUNSELLOR: 'Counsellor' }
+export const ROLE_LABEL: Record<string, string> = { SUPERADMIN: 'Super Admin', HQ_ADMIN: 'Admin Manager', HQ_COUNSELLOR: 'PRO', DISTRICT_MANAGER: 'ASO', AREA_MANAGER: 'Area Manager', CENTRE_ADMIN: 'Center Director', COUNSELLOR: 'Counsellor' }
 export type Claims = {
   user_id: string
   real_user_id?: string

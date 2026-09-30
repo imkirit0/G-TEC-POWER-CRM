@@ -66,7 +66,7 @@ export async function deactivateCentreAction(_: FormState, form: FormData): Prom
 const userSchema = z.object({
   username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,40}$/, 'Username: 3-40 of a-z 0-9 . _ -'),
   display_name: z.string().trim().min(2).max(80),
-  role: z.enum(['HQ_ADMIN', 'HQ_COUNSELLOR', 'DISTRICT_MANAGER', 'CENTRE_ADMIN', 'COUNSELLOR']),
+  role: z.enum(['HQ_ADMIN', 'HQ_COUNSELLOR', 'DISTRICT_MANAGER', 'AREA_MANAGER', 'CENTRE_ADMIN', 'COUNSELLOR']),
   centre_id: z.union([z.uuid(), z.literal('')]).optional(), district_id: z.union([z.uuid(), z.literal('')]).optional(),
   password: z.string(),
 })
@@ -76,12 +76,17 @@ export async function createUserAction(_: FormState, form: FormData): Promise<Fo
   const bad = passwordProblem(p.data.password)
   if (bad) return { error: bad }
   const centreRole = p.data.role === 'CENTRE_ADMIN' || p.data.role === 'COUNSELLOR'
+  // Area Manager = an ASO (DISTRICT_MANAGER) with the Area Manager title; see migration 0027
+  const am = p.data.role === 'AREA_MANAGER', role = am ? 'DISTRICT_MANAGER' : p.data.role
   const hash = await hashPassword(p.data.password)
   return run('/admin/users', `User ${p.data.username} created. They must change this password at first sign-in.`, () =>
-    tenant((db, c) => db.query('select app.create_user($1,$2,$3,$4,$5,$6)', [
-      p.data.username, p.data.display_name, p.data.role, hash,
-      centreRole ? (p.data.centre_id || c.centre_id) : null,
-      p.data.role === 'DISTRICT_MANAGER' ? p.data.district_id || null : null])))
+    tenant(async (db, c) => {
+      const { rows: [u] } = await db.query<{ id: string }>('select app.create_user($1,$2,$3,$4,$5,$6) as id', [
+        p.data.username, p.data.display_name, role, hash,
+        centreRole ? (p.data.centre_id || c.centre_id) : null,
+        role === 'DISTRICT_MANAGER' ? p.data.district_id || null : null])
+      if (am) await db.query('select app.set_area_manager($1, true)', [u!.id])
+    }))
 }
 
 export async function setUserActiveAction(form: FormData) {

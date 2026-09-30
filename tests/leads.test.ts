@@ -179,13 +179,17 @@ describe('counsellor visibility and privacy toggles', () => {
     assert.equal((await list(A2, { ids: [leadA] })).length, 1)
     await owner.query("update centres set counsellor_lead_visibility = 'own' where id = $1", [centreA])
   })
-  test('mask phone + hide source apply to list, drawer data and phone search', async () => {
+  test('without leads.view_phone no phone or email reaches list, drawer data or phone search', async () => {
     await owner.query("update role_permissions set allowed = false where role = 'COUNSELLOR' and permission_key in ('leads.view_phone','leads.view_source')")
     const [r] = await list(A1, { ids: [leadA] })
-    assert.match(r.primary_phone, /^\+91•+2345$/); assert.equal(r.source_l1, null)
-    await withTenant(A1, async (db) => assert.match((await db.query('select phone_e164 p from lead_phone_list where lead_id = $1', [leadA])).rows[0].p, /•/))
+    assert.equal(r.primary_phone, null); assert.equal(r.email, null); assert.equal(r.source_l1, null)
+    await withTenant(A1, async (db) => assert.equal((await db.query('select phone_e164 p from lead_phone_list where lead_id = $1', [leadA])).rows[0].p, null))
     assert.equal((await list(A1, { q: '9847012345' })).length, 0)
     await owner.query("update role_permissions set allowed = true where role = 'COUNSELLOR' and permission_key in ('leads.view_phone','leads.view_source')")
+  })
+  test('ASOs and Area Managers are denied contact details by default', async () => {
+    const { rows } = await owner.query("select permission_key from role_permissions where role = 'DISTRICT_MANAGER' and allowed and permission_key in ('leads.view_phone','exports.unmasked_phone')")
+    assert.equal(rows.length, 0)
   })
 })
 

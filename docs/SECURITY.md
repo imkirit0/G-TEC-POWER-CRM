@@ -22,6 +22,7 @@ The tenant DB role's identity is a transaction-local setting (`request.jwt.claim
 - Cross-centre conflicts and the custody chain (`transfers`) are invisible to centres. The "transferred in" activity deliberately omits where the lead came from.
 - Raw inbound payloads are readable by admins of the owning scope only, never by counsellors.
 - Phone search by digits is refused for users who only see masked phones (no digit-by-digit probing).
+- Without `leads.view_phone` a user gets no contact details at all: phone, alternate phones, email, WhatsApp number and DNC numbers come back null (not partially masked). ASOs and Area Managers (`DISTRICT_MANAGER`, migration 0027) are denied it and `exports.unmasked_phone` by default.
 - Exports: permission checked at request **and** at run time; file served only to the requester; CSV cells are neutralised against formula injection.
 - Erasure limits, stated plainly: activity rows are immutable, so free-text notes written before erasure remain in the log attached to a nameless, phoneless lead. If legal review requires note redaction, that needs a designed exception to append-only.
 
