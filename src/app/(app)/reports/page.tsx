@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { money, Page, Table } from '@/components/ui.tsx'
+import { DatePicker } from '@/components/date-picker.tsx'
 import { funnelQuery, pct, PIVOTS, type Pivot } from '@/lib/reports.ts'
 import { tenant } from '@/lib/session.ts'
 type Row = { key: string | null; filter_value: string | null; total: number; enquiry: number; rechurned: number; prospect: number; interested: number; dead: number; enrolled: number; revenue: number; touched: number; opportunities: number; junk: number }
@@ -43,8 +44,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <form className="panel flex flex-wrap items-end gap-3 p-3"><input type="hidden" name="report" value={report} />
       {report === 'funnel' && <label className="block"><span className="label">Pivot</span><select name="pivot" defaultValue={pivot} className="input w-44">{Object.entries(PIVOTS).map(([k, v]) => <option key={k} value={k}>By {v.label}</option>)}</select></label>}
       {d.centres.length > 0 && <label className="block"><span className="label">Centre</span><select name="centre" defaultValue={sp.centre ?? ''} className="input w-36"><option value="">All centres</option>{d.centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></label>}
-      <label className="block"><span className="label">Created from</span><input type="date" name="from" defaultValue={sp.from ?? ''} className="input w-40" /></label><label className="block"><span className="label">to</span><input type="date" name="to" defaultValue={sp.to ?? ''} className="input w-40" /></label>
-      {report === 'funnel' && <><label className="block"><span className="label">Closed from</span><input type="date" name="closed_from" defaultValue={sp.closed_from ?? ''} className="input w-40" /></label><label className="block"><span className="label">to</span><input type="date" name="closed_to" defaultValue={sp.closed_to ?? ''} className="input w-40" /></label></>}
+      <label className="block"><span className="label">Created from</span><DatePicker name="from" defaultValue={sp.from ?? ''} className="w-44" /></label><label className="block"><span className="label">to</span><DatePicker name="to" defaultValue={sp.to ?? ''} className="w-44" /></label>
+      {report === 'funnel' && <><label className="block"><span className="label">Closed from</span><DatePicker name="closed_from" defaultValue={sp.closed_from ?? ''} className="w-44" /></label><label className="block"><span className="label">to</span><DatePicker name="closed_to" defaultValue={sp.closed_to ?? ''} className="w-44" /></label></>}
       <button className="btn btn-quiet">Apply</button></form>
     {report === 'funnel' && <Table head={[PIVOTS[pivot].label, '#Total', '#Enquiry', '#Rechurned', '#Prospect', '#Interested', '#Dead', '#Enrolled', '#Revenue', '#Work done', '#Junk', '#Deal conv.', '#Win']} empty={d.rows.length ? undefined : 'No leads match.'}>
       {d.rows.map((r, i) => <Row key={i} r={r} />)}{d.rows.length > 0 && <Row r={tot} bold />}</Table>}

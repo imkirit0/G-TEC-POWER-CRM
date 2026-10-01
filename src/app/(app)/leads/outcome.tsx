@@ -1,6 +1,7 @@
 'use client'
 import { useActionState, useEffect, useState } from 'react'
 import type { FormState } from '../actions.ts'
+import { DatePicker } from '@/components/date-picker.tsx'
 
 type D = { id: string; name: string; sentiment: string; followup: string; note_required: boolean }
 const TONE: Record<string, string> = { positive: 'peer-checked:bg-ok peer-checked:border-ok peer-checked:text-white peer-checked:hover:bg-ok peer-checked:hover:border-ok', neutral: 'peer-checked:bg-ink peer-checked:border-ink peer-checked:text-white peer-checked:hover:bg-ink peer-checked:hover:border-ink', negative: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white peer-checked:hover:bg-danger peer-checked:hover:border-danger', junk: 'peer-checked:bg-danger peer-checked:border-danger peer-checked:text-white peer-checked:hover:bg-danger peer-checked:hover:border-danger' }
@@ -29,10 +30,10 @@ export function OutcomeForm({ leadId, timezone, dispositions, action }: { leadId
       {picked && <>
         <textarea name="note" rows={2} className="input h-auto py-2" placeholder={picked.note_required ? 'Note (required for this outcome)' : 'Note (optional)'} aria-label="Note" required={picked.note_required} />
         {!closes && picked.followup !== 'none' && (
-          <label className="block text-sm">
+          <div className="text-sm">
             <span className="label">{picked.followup === 'user' ? `Call back at (required, ${timezone})` : `Next follow-up (${timezone}); leave empty to use the system schedule`}</span>
-            <input type="datetime-local" name="followup" className="input sm:w-64" required={picked.followup === 'user'} />
-          </label>
+            <DatePicker name="followup" time min="today" className="sm:w-72" required={picked.followup === 'user'} />
+          </div>
         )}
         {closes && <p className="rounded-[var(--radius-control)] bg-danger-soft px-3 py-2 text-[13px] text-danger">This closes the lead as Dead with reason “{picked.name}”.</p>}
         <button className="btn btn-primary" disabled={pending}>{pending ? 'Saving…' : 'Save outcome'}</button>

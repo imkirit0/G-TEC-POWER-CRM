@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { LocalTime, SelectAll } from '@/components/client.tsx'
 import { Avatar, Empty, fmtPhone, Lifecycle } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
+import { DatePicker } from '@/components/date-picker.tsx'
 import { buildLeadQuery, leadFilterSchema, SMART_VIEWS, type SmartView } from '@/lib/leads-query.ts'
 import { perms, tenant } from '@/lib/session.ts'
 import { BulkBar } from './bulk.tsx'
@@ -57,7 +58,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
         {data.wide && <select name="centre" defaultValue={filters.centre ?? ''} className="input" aria-label="Centre"><option value="">All centres</option>{data.centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select>}
         <select name="owner" defaultValue={filters.owner ?? ''} className="input" aria-label="Owner"><option value="">Any owner</option>{data.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}{data.wide && o.scope ? ` (${o.scope})` : ''}</option>)}</select>
         <select name="source" defaultValue={filters.source ?? ''} className="input" aria-label="Source"><option value="">Any source</option>{data.sources.map((s) => <option key={s.name}>{s.name}</option>)}</select>
-        <input type="date" name="from" defaultValue={filters.from ?? ''} className="input" aria-label="Created from" />
+        <DatePicker name="from" defaultValue={filters.from ?? ''} placeholder="Created from" aria-label="Created from" />
         <div className="flex gap-2"><button className="btn btn-quiet flex-1">Filter</button><Link href={`/leads?view=${filters.view}`} className="btn btn-ghost">Reset</Link></div>
       </form>
       <div className="hidden md:block"><SaveViewBar filters={filters} centreId={data.claims.centre_id} readOnly={ro} /></div>

@@ -183,3 +183,19 @@ test('audit_log is append-only even for the table owner', async () => {
   await denied(owner.query('delete from audit_log'), /append-only/)
   await denied(owner.query('truncate audit_log'), /append-only/)
 })
+
+test('logs follow the org chart: Center Director sees their centre, ASO their district, nobody sees further', async () => {
+  // a centre user's own action with no centre stamp (logout, 2FA, password change look like this)
+  await owner.query("insert into audit_log (org_id, actor_user_id, action) select org_id, id, 'test.unstamped' from users where id = $1", [userA])
+  // a row stamped with a centre only: its district is filled in on insert
+  await owner.query("insert into audit_log (org_id, centre_id, action) select org_id, id, 'test.centre_only' from centres where id = $1", [centreA])
+  assert.ok((await owner.query("select district_id from audit_log where action = 'test.centre_only'")).rows[0].district_id)
+  const seen = (c: Claims) => withTenant(c, async (db) => (await db.query("select action from audit_log where action like 'test.%' order by action")).rows.map((r) => r.action))
+  assert.deepEqual(await seen(A), ['test.centre_only', 'test.unstamped'])
+  assert.deepEqual(await seen(DM), ['test.centre_only', 'test.unstamped'])
+  assert.deepEqual(await seen(HQ), ['test.centre_only', 'test.unstamped'])
+  assert.deepEqual(await seen(B), [])
+  assert.deepEqual(await seen(counsellorB), [])
+  // HQ's own unstamped rows stay HQ-only
+  await withTenant(DM, async (db) => assert.equal((await db.query("select 1 from audit_log a join users u on u.id = a.actor_user_id where u.role = 'HQ_ADMIN' and a.centre_id is null and a.district_id is null")).rowCount, 0))
+})

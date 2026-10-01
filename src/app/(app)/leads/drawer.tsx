@@ -3,13 +3,14 @@ import { DrawerKeys, LocalTime } from '@/components/client.tsx'
 import { Avatar, fmtPhone, Lifecycle } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
 import { ActionForm } from '@/components/form.tsx'
+import { DatePicker } from '@/components/date-picker.tsx'
 import { levelLabel, LEVELS, splitLevel } from '@/lib/levels.ts'
 import { perms, tenant } from '@/lib/session.ts'
 import { createDealAction, customValuesAction, mergeAction, paymentLinkAction } from '../more-actions.ts'
 import { bulkAction, callOutcomeAction, completeTaskAction, contactAction, eraseAction, noteAction, repeatEnquiryAction, studentAction, taskAction } from './actions.ts'
 import { OutcomeForm } from './outcome.tsx'
 
-const LABEL: Record<string, string> = {
+export const LABEL: Record<string, string> = {
   lead_created: 'Lead created', lead_assigned: 'Assigned', lead_transferred_in: 'Transferred to this centre', lead_transferred_out: 'Transferred out',
   call_outcome: 'Call outcome', note: 'Note', task_created: 'Task created', task_completed: 'Task completed', lifecycle_change: 'Stage changed',
   repeat_enquiry: 'Repeat enquiry', student_added: 'Student added', contact_edited: 'Contact edited', tag_added: 'Tag added', lead_erased: 'Lead erased',
@@ -25,7 +26,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
        left join centres o on o.id = v.origin_centre_id where v.id = $1`, [id])
     if (!lead) return null
     const phones = await db.query<{ phone_e164: string; is_primary: boolean }>('select phone_e164, is_primary from lead_phone_list where lead_id = $1 order by is_primary desc', [id])
-    const students = await db.query<{ id: string; name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null }>('select id, name, grade, qualification, stream, school from students where lead_id = $1 order by created_at', [id])
+    const students = await db.query<{ id: string; name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null; board: string | null; age: number | null; gender: string | null }>('select id, name, grade, qualification, stream, school, board, age, gender from students where lead_id = $1 order by created_at', [id])
     const tasks = await db.query<{ id: string; type: string; title: string; due_at: Date; origin: string; status: string; owner: string | null }>(
         `select t.id, t.type, t.title, t.due_at, t.origin, t.status, u.display_name as owner from tasks t left join users u on u.id = t.owner_user_id
          where t.lead_id = $1 order by (t.status = 'open') desc, t.due_at desc limit 50`, [id])
@@ -96,7 +97,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         <dl className="panel grid grid-cols-[6rem_1fr] gap-y-2 p-3.5">
           <dt className="text-muted">Owner</dt><dd>{l.owner_name ?? <span className="text-warn">Unassigned</span>}</dd>
           <dt className="text-muted">Centre</dt><dd>{l.centre_code ? `${l.centre_code} · ${l.centre_name}` : 'HQ pool'}</dd>
-          <dt className="text-muted">Interested in</dt><dd>{l.course ?? <span className="text-muted">Not sure yet</span>}</dd>
+          <dt className="text-muted">Interested in</dt><dd>{l.course ?? (l.custom as Record<string, string>).course_interest ?? <span className="text-muted">Not sure yet</span>}</dd>
           <dt className="text-muted">Source</dt><dd>{[l.source_l1, l.source_l2, l.source_l3, l.source_l4].filter(Boolean).join(' › ') || <span className="text-muted">Hidden</span>}</dd>
           <dt className="text-muted">Attempts</dt><dd className="tabular-nums">{l.attempts}</dd>
           <dt className="text-muted">Next</dt><dd>{l.next_followup_at ? <LocalTime iso={l.next_followup_at.toISOString()} /> : '-'}</dd>
@@ -104,7 +105,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         <section className="panel p-3.5">
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Students</h3>
           {d.students.length === 0 && <p className="text-muted">No students yet.</p>}
-          <ul className="space-y-1">{d.students.map((s) => <li key={s.id}><span className="font-medium">{s.name}</span> <span className="text-muted">{levelLabel(s.grade, s.qualification)} {s.stream ?? ''} {s.school ? `· ${s.school}` : ''}</span></li>)}</ul>
+          <ul className="space-y-1">{d.students.map((s) => <li key={s.id}><span className="font-medium">{s.name}</span> <span className="text-muted">{levelLabel(s.grade, s.qualification)} {s.stream ?? ''}{s.age ? ` · ${s.age} yrs` : ''}{s.gender ? ` · ${s.gender}` : ''}{s.school ? ` · ${s.school}` : ''}{s.board ? ` · ${s.board}` : ''}</span></li>)}</ul>
           {editable && <details className="mt-2"><summary className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-brand"><I.plus className="h-3.5 w-3.5" />Add student</summary>
             <ActionForm action={studentAction} submit="Add student" className="mt-2 space-y-2">
               <input type="hidden" name="lead_id" value={id} />
@@ -113,7 +114,12 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
                 <select name="level" className="input" aria-label="Class or qualification" required>{LEVELS.map((v) => { const lv = splitLevel(v); return <option key={v} value={v}>{levelLabel(lv.grade ? +lv.grade : null, lv.qualification)}</option> })}</select>
                 <select name="stream" className="input" aria-label="Stream (11-12)"><option value="">No stream</option><option>PCMB</option><option>PCMC</option><option>Commerce</option></select>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="age" type="number" inputMode="numeric" min={1} max={99} className="input num" placeholder="Age" aria-label="Age" />
+                <select name="gender" className="input" aria-label="Gender"><option value="">Gender</option><option>Female</option><option>Male</option><option>Other</option></select>
+              </div>
               <input name="school" className="input" placeholder="School / college" aria-label="School or college" />
+              <input name="board" className="input" placeholder="Board / university" aria-label="Board or university" />
             </ActionForm></details>}
         </section>
         <section className="panel p-3.5">
@@ -149,7 +155,8 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         {d.props.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Custom properties<I.chevron className="h-4 w-4 text-faint" /></summary>
           {editable ? <ActionForm action={customValuesAction} submit="Save" className="mt-2 space-y-2"><input type="hidden" name="lead_id" value={id} />
             {d.props.map((p) => <div key={p.key}><label className="label" htmlFor={`cp-${p.key}`}>{p.label}</label>{p.type === 'option' ? <select id={`cp-${p.key}`} name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input"><option value="">-</option>{p.options.map((o) => <option key={o}>{o}</option>)}</select>
-              : <input id={`cp-${p.key}`} name={`cp:${p.key}`} type={p.type === 'number' ? 'number' : p.type === 'date' ? 'date' : p.type === 'phone' ? 'tel' : 'text'} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input" />}</div>)}</ActionForm>
+              : p.type === 'date' ? <DatePicker name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} aria-label={p.label} />
+              : <input id={`cp-${p.key}`} name={`cp:${p.key}`} type={p.type === 'number' ? 'number' : p.type === 'phone' ? 'tel' : 'text'} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input" />}</div>)}</ActionForm>
             : <dl className="mt-2 text-sm">{d.props.map((p) => <div key={p.key} className="flex gap-2"><dt className="text-muted">{p.label}</dt><dd>{(l.custom as Record<string, string>)[p.key] ?? '-'}</dd></div>)}</dl>}</details>}
         {editable && d.canMerge && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Merge another lead into this one<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={mergeAction} submit="Merge" danger className="mt-2 space-y-2"><input type="hidden" name="winner_id" value={id} /><p className="text-xs text-muted">Both timelines are kept. The other lead's phones, students, tasks and deals move here. Same centre only.</p><input name="loser_id" className="input font-mono text-xs" placeholder="Other lead id (from its URL)" aria-label="Other lead id" required /></ActionForm></details>}
@@ -174,7 +181,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
             <input type="hidden" name="lead_id" value={id} />
             <div className="grid grid-cols-2 gap-2">
               <select name="type" className="input" aria-label="Task type"><option value="followup">Follow-up</option><option value="call">Call</option><option value="whatsapp">WhatsApp</option><option value="send_demo">Send demo</option><option value="payment_followup">Payment follow-up</option><option value="custom">Custom</option></select>
-              <input type="datetime-local" name="due" className="input" aria-label={`Due (${l.timezone})`} required />
+              <DatePicker name="due" time min="today" required aria-label={`Due (${l.timezone})`} />
             </div>
             <input name="title" className="input" placeholder={`Task title · due time is in ${l.timezone}`} aria-label="Task title" required />
           </ActionForm>
@@ -193,7 +200,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
             {editable && d.canDeals && !closed && <ActionForm action={createDealAction} submit="Create deal" className="panel space-y-2 p-3"><input type="hidden" name="lead_id" value={id} />
               <select name="student_id" className="input" aria-label="Student"><option value="">Student: first on the lead</option>{d.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
               <select name="price_ids" multiple className="input h-auto" aria-label="Catalogue items" size={Math.min(6, Math.max(2, d.prices.length))}>{d.prices.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
-              <input type="date" name="expected_close" className="input" aria-label="Expected close" /></ActionForm>}
+              <DatePicker name="expected_close" min="today" placeholder="Expected close" aria-label="Expected close" /></ActionForm>}
             {d.deals.length === 0 && !d.canDeals && <p className="text-sm text-muted">No deals.</p>}
           </div>
         ) : tab === 'conversation' ? (

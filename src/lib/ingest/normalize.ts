@@ -5,7 +5,7 @@ import { splitLevel } from '../levels.ts'
 
 export type NormalisedLead = {
   phone: string; name?: string; email?: string; country?: string; state?: string; city?: string; timezone?: string; language?: string
-  students?: { name: string; grade?: string; qualification?: string; stream?: string; school?: string; board?: string; subjects?: string[] }[]
+  students?: { name: string; grade?: string; qualification?: string; stream?: string; school?: string; board?: string; subjects?: string[]; age?: string; gender?: string }[]
   source?: { l1?: string; l2?: string; l3?: string; l4?: string }
   consent?: { status: 'granted' | 'denied' | 'unknown'; source?: string; evidence?: Record<string, unknown> }
   owner_user_id?: string; list_id?: string; repeat_enquiry?: boolean; tags?: string[]; referral_code?: string; course_item_id?: string
@@ -29,7 +29,7 @@ export function normaliseLead(raw: Record<string, unknown>, defaultCountry: stri
   const phone = normalisePhone(String(raw.phone ?? ''), defaultCountry)
   if (!phone) return null
   const email = str(raw.email)?.toLowerCase()
-  const students = Array.isArray(raw.students) ? raw.students : raw.student_name ? [{ name: raw.student_name, grade: raw.grade, qualification: raw.qualification, stream: raw.stream, school: raw.school, board: raw.board }] : []
+  const students = Array.isArray(raw.students) ? raw.students : raw.student_name ? [{ name: raw.student_name, grade: raw.grade, qualification: raw.qualification, stream: raw.stream, school: raw.school, board: raw.board, age: raw.age, gender: raw.gender }] : []
   return {
     ...(raw as Partial<NormalisedLead>),
     phone: phone.e164, country: phone.country, timezone: TZ[phone.country] ?? centreTimezone,

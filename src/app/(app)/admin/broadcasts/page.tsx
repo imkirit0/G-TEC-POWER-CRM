@@ -1,6 +1,7 @@
 import { LocalTime } from '@/components/client.tsx'
 import { ActionForm } from '@/components/form.tsx'
 import { Page, Table } from '@/components/ui.tsx'
+import { DatePicker } from '@/components/date-picker.tsx'
 import { tenant } from '@/lib/session.ts'
 import { broadcastAction, broadcastStatusAction } from '../../more-actions.ts'
 // CV-5 broadcast wizard on one screen: list, name, objective, limit, mode, number, template, schedule.
@@ -19,7 +20,7 @@ export default async function Broadcasts() {
       <select name="connection_id" className="input" aria-label="Sender number" required>{d.conns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}{d.conns.length === 0 && <option value="">No WhatsApp number connected</option>}</select>
       <input name="recipient_limit" type="number" min={1} className="input" placeholder="Recipient limit (optional)" aria-label="Recipient limit" />
       <select name="mode" className="input" aria-label="Mode"><option value="existing">Existing members</option><option value="existing_and_new">Existing and new (standing drip)</option><option value="new_only">New only</option></select>
-      <input name="scheduled_at" type="datetime-local" className="input" aria-label="Schedule" /></ActionForm>}
+      <DatePicker name="scheduled_at" time min="today" placeholder="Send now, or pick a time" aria-label="Schedule" /></ActionForm>}
     <Table head={['Broadcast', 'List → Template', 'Schedule', 'Status', '#Sent', '#Delivered', '#Read', '#Failed', '#Skipped', '']} empty={d.rows.length ? undefined : 'No broadcasts yet.'}>
       {d.rows.map((b) => <tr key={b.id}><td className="td font-medium">{b.name}<div className="text-xs text-muted">{b.mode.replaceAll('_', ' ')}</div></td><td className="td">{b.list} → {b.template}</td><td className="td"><LocalTime iso={b.scheduled_at.toISOString()} /></td><td className="td"><span className={`chip ${b.status === 'running' ? 'text-ok' : b.status === 'failed' ? 'text-danger' : 'text-muted'}`}>{b.status}</span></td>
         {[b.sent_count, b.delivered_count, b.read_count, b.failed_count, b.skipped_count].map((n, i) => <td key={i} className="td text-right tabular-nums">{n}</td>)}

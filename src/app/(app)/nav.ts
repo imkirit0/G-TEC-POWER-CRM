@@ -28,6 +28,6 @@ export const NAV: { href: string; label: string; icon: keyof typeof I; perm?: st
   { href: '/admin/health', label: 'System health', icon: 'engagements', group: 'admin', roles: ['SUPERADMIN', 'HQ_ADMIN'] },
   { href: '/admin/dnc', label: 'Do Not Contact', icon: 'phone', group: 'admin', perm: 'dnc.manage' },
   { href: '/admin/migration', label: 'Salesmax import', icon: 'exports', group: 'admin', roles: ['SUPERADMIN', 'HQ_ADMIN'] },
-  { href: '/admin/audit', label: 'Audit log', icon: 'clock', group: 'admin', perm: 'audit.view' },
+  { href: '/admin/audit', label: 'Logs', icon: 'clock', group: 'admin', perm: 'audit.view' },
   { href: '/leads/import', label: 'Data import', icon: 'exports', group: 'admin', perm: 'leads.import' },
 ]

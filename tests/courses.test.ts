@@ -30,6 +30,17 @@ describe('G-TEC courses', () => {
     await assert.rejects(owner.query("update students set grade = 5, qualification = 'Degree' where lead_id = $1", [lead_id]), /students_one_level/)
   })
 
+  test('students take age and gender; out-of-range values are dropped, not rejected', async () => {
+    const { lead_id } = await addLead(A, { phone: '9847009103', name: 'Age Test', student_name: 'Kid', grade: '8', age: 13, gender: 'female', board: 'CBSE' })
+    const s = await one('select age, gender, board from students where lead_id = $1', [lead_id])
+    assert.deepEqual([s.age, s.gender, s.board], [13, 'Female', 'CBSE'])
+    const { lead_id: l2 } = await addLead(A, { phone: '9847009104', name: 'Bad Age', students: [{ name: 'X', age: '150', gender: 'unknown' }] })
+    const x = await one('select age, gender from students where lead_id = $1', [l2])
+    assert.deepEqual([x.age, x.gender], [null, null])
+    await withTenant(A, (db) => db.query("select app.add_student($1, 'Y', 5, null, null, null, '{}', null, 10, 'Male')", [l2]))
+    assert.deepEqual(await one("select age, gender from students where lead_id = $1 and name = 'Y'", [l2]), { age: 10, gender: 'Male' })
+  })
+
   test('add_student takes a qualification', async () => {
     const { lead_id } = await addLead(A, { phone: '9847009102', name: 'Add Student' })
     await withTenant(A, (db) => db.query("select app.add_student($1, $2, null, null, 'Some College', null, '{}', 'Diploma')", [lead_id, 'Learner']))
