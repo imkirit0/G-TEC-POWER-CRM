@@ -31,7 +31,7 @@ export async function createDealAction(_: FormState, form: FormData): Promise<Fo
 export async function moveDealAction(_: FormState, form: FormData): Promise<FormState> {
   const p = z.object({ deal_id: uuid, stage_id: uuid, lost_reason: z.string().max(200).optional(), note: z.string().max(2000).optional() }).safeParse(fields(form))
   if (!p.success) return { error: userMessage(new Error('INVALID')) }
-  return run('/opportunities', 'Deal moved.', () => tenant((db) => db.query('select app.move_deal($1,$2,$3,$4)', [p.data.deal_id, p.data.stage_id, p.data.lost_reason || null, p.data.note || null])))
+  return run('/', 'Deal moved.', () => tenant((db) => db.query('select app.move_deal($1,$2,$3,$4)', [p.data.deal_id, p.data.stage_id, p.data.lost_reason || null, p.data.note || null])))
 }
 export async function paymentLinkAction(_: FormState, form: FormData): Promise<FormState> {
   const p = z.object({ deal_id: uuid }).safeParse(fields(form))

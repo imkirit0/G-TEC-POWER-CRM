@@ -9,6 +9,7 @@ import { perms, tenant } from '@/lib/session.ts'
 import { createDealAction, customValuesAction, mergeAction, paymentLinkAction } from '../more-actions.ts'
 import { CourseInput } from '@/components/course-input.tsx'
 import { bulkAction, callOutcomeAction, completeTaskAction, contactAction, courseAction, eraseAction, noteAction, repeatEnquiryAction, studentAction, studentEditAction, taskAction } from './actions.ts'
+import { Journey } from './journey.tsx'
 import { OutcomeForm } from './outcome.tsx'
 
 export const LABEL: Record<string, string> = {
@@ -34,10 +35,10 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     const acts = await db.query<Activity>(`select a.id, a.type, a.payload, a.created_at, u.display_name as actor from activities a left join users u on u.id = a.actor_user_id
          where a.lead_id = $1 order by a.id desc limit 200`, [id])
     const lists = await db.query<{ name: string }>('select l.name from list_members m join lists l on l.id = m.list_id where m.lead_id = $1', [id])
-    const disps = await db.query<{ id: string; name: string; sentiment: string; followup: string; note_required: boolean }>('select id, name, sentiment, followup, note_required from dispositions where is_active order by sort')
+    const disps = await db.query<{ id: string; name: string; sentiment: string; followup: string; note_required: boolean; effect: string }>('select id, name, sentiment, followup, note_required, effect from dispositions where is_active order by sort')
     const p = await perms(db, ['leads.delete', 'leads.view_phone', 'leads.assign', 'leads.transfer'] as const)
     const erase = p['leads.delete'], viewPhone = p['leads.view_phone']
-    const deals = (await db.query<{ id: string; name: string; stage: string; status: string; amount: string; currency: string; student: string | null; lost_reason: string | null; kind: string; last_moved_at: Date }>('select d.id, d.name, d.stage, d.status, d.amount, d.currency, d.kind, d.lost_reason, d.last_moved_at, s.name as student from deal_list d left join students s on s.id = d.student_id where d.lead_id = $1 order by d.created_at desc', [id])).rows
+    const deals = (await db.query<{ id: string; stage_id: string; name: string; stage: string; status: string; amount: string; currency: string; student: string | null; lost_reason: string | null; kind: string; last_moved_at: Date }>('select d.id, d.stage_id, d.name, d.stage, d.status, d.amount, d.currency, d.kind, d.lost_reason, d.last_moved_at, s.name as student from deal_list d left join students s on s.id = d.student_id where d.lead_id = $1 order by d.created_at desc', [id])).rows
     const payments = (await db.query<{ id: string; status: string; amount: string; currency: string; channel: string; created_at: Date }>('select id, status, amount, currency, channel, created_at from payments where lead_id = $1 order by created_at desc', [id])).rows
     const convs = (await db.query<{ id: string; status: string; last_message_at: Date | null; unread: number }>('select id, status, last_message_at, unread from conversations where lead_id = $1', [id])).rows
     const prices = (await db.query<{ id: string; label: string }>("select p.id, i.name || ' · ' || p.currency || ' ' || p.amount || case when p.region <> '' then ' (' || p.region || ')' else '' end as label from prices p join catalogue_items i on i.id = p.item_id where p.is_active and i.is_active order by i.programme, i.grade, i.name")).rows
@@ -49,7 +50,8 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     const owners = canAssign ? (await db.query<{ id: string; display_name: string }>('select id, display_name from users where is_active and (centre_id is not distinct from $1 or id = $2) order by display_name', [lead.current_centre_id, lead.owner_user_id])).rows : []
     const centres = canTransfer ? (await db.query<{ id: string; code: string }>('select id, code from centres where is_active and id is distinct from $1 order by code', [lead.current_centre_id])).rows : []
     const courses = (await db.query<{ programme: string; name: string }>('select programme, name from catalogue_items where is_active order by programme, name')).rows
-    return { courses, lead, phones: phones.rows, students: students.rows, tasks: tasks.rows, acts: acts.rows, lists: lists.rows, disps: disps.rows, erase, viewPhone, ro: c.read_only, owners, centres, deals, payments, convs, prices, props, canDeals, canMerge }
+    const stages = (await db.query<{ id: string; name: string; is_won: boolean; is_lost: boolean }>('select id, name, is_won, is_lost from deal_stages where is_active order by sort')).rows
+    return { stages, courses, lead, phones: phones.rows, students: students.rows, tasks: tasks.rows, acts: acts.rows, lists: lists.rows, disps: disps.rows, erase, viewPhone, ro: c.read_only, owners, centres, deals, payments, convs, prices, props, canDeals, canMerge }
   })
   const shell = (body: React.ReactNode) => (
     <div className="fixed inset-0 z-30 flex justify-end" role="dialog" aria-modal="true" aria-label="Lead details">
@@ -174,6 +176,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
 
       {/* RIGHT: actions + timeline (WS-6, WS-7). First on phones: the outcome is the job. */}
       <div className="order-1 min-w-0 space-y-3 lg:order-2">
+        <Journey lifecycle={l.lifecycle} reason={l.closed_reason} deal={d.deals.find((x) => x.status === 'open') ?? null} stages={d.stages} canMove={editable && d.canDeals} />
         {editable && (closed
           ? <ActionForm action={repeatEnquiryAction} submit="Record repeat enquiry" className="panel flex flex-wrap items-center gap-3 p-3"><input type="hidden" name="lead_id" value={id} /><p className="flex-1 text-sm text-muted">This lead is closed. If the parent has enquired again, reopen it with its history intact.</p></ActionForm>
           : <OutcomeForm leadId={id} timezone={l.timezone} dispositions={d.disps} action={callOutcomeAction} />)}
@@ -199,7 +202,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
           <div className="space-y-3">
             {d.deals.map((x) => <div key={x.id} className="panel p-3 text-sm"><div className="flex flex-wrap items-center gap-2"><span className="font-medium">{x.name}</span><span className="chip">{x.stage}</span>{x.kind === 'renewal' && <span className="chip text-muted">renewal</span>}<span className="ml-auto tabular-nums">{x.currency} {x.amount}</span></div>
               <p className="text-xs text-muted">{x.student ?? 'No student'} · {x.status}{x.lost_reason ? ` · ${x.lost_reason}` : ''} · <LocalTime iso={x.last_moved_at.toISOString()} /></p>
-              {editable && d.canDeals && x.status === 'open' && <div className="mt-2 flex flex-wrap gap-2"><Link href="/opportunities" className="btn btn-quiet h-8">Move stage</Link><ActionForm action={paymentLinkAction} submit="Payment link" className=""><input type="hidden" name="deal_id" value={x.id} /></ActionForm></div>}</div>)}
+              {editable && d.canDeals && x.status === 'open' && <div className="mt-2 flex flex-wrap gap-2"><ActionForm action={paymentLinkAction} submit="Payment link" className=""><input type="hidden" name="deal_id" value={x.id} /></ActionForm></div>}</div>)}
             {d.payments.length > 0 && <ul className="panel divide-y divide-line text-sm">{d.payments.map((p) => <li key={p.id} className="flex items-center gap-2 p-3"><span className={`chip ${p.status === 'received' ? 'text-ok' : p.status === 'failed' ? 'text-danger' : 'text-muted'}`}>{p.status}</span><span className="tabular-nums">{p.currency} {p.amount}</span><span className="text-muted">{p.channel}</span><span className="ml-auto text-xs text-muted"><LocalTime iso={p.created_at.toISOString()} /></span></li>)}</ul>}
             {editable && d.canDeals && !closed && <ActionForm action={createDealAction} submit="Create deal" className="panel space-y-2 p-3"><input type="hidden" name="lead_id" value={id} />
               <select name="student_id" className="input" aria-label="Student"><option value="">Student: first on the lead</option>{d.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
