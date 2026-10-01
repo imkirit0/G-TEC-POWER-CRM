@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { pool, withTenant, type Claims } from '../src/lib/db.ts'
 import { splitLevel } from '../src/lib/levels.ts'
-import { addLead, as, ensureSeed, one, owner, workerPool } from './helpers.ts'
+import { addLead, as, denied, ensureSeed, one, owner, workerPool } from './helpers.ts'
 
-let A: Claims, HQ: Claims, orgId: string
+let A: Claims, B: Claims, HQ: Claims, orgId: string
 before(async () => {
   await ensureSeed()
   orgId = (await one('select id from orgs')).id
-  A = await as('EKM-07', 'admin'); HQ = await as('', 'hqadmin')
+  A = await as('EKM-07', 'admin'); B = await as('KKD-03', 'admin'); HQ = await as('', 'hqadmin')
 })
 after(async () => { await pool.end(); await workerPool.end(); await owner.end() })
 
@@ -39,6 +39,21 @@ describe('G-TEC courses', () => {
     assert.deepEqual([x.age, x.gender], [null, null])
     await withTenant(A, (db) => db.query("select app.add_student($1, 'Y', 5, null, null, null, '{}', null, 10, 'Male')", [l2]))
     assert.deepEqual(await one("select age, gender from students where lead_id = $1 and name = 'Y'", [l2]), { age: 10, gender: 'Male' })
+  })
+
+  test('course and students can be changed any time; typed courses are kept as typed', async () => {
+    const { lead_id } = await addLead(A, { phone: '9847009105', name: 'Edit Later', students: [{ name: 'Kid', grade: '6' }] })
+    const item = await one("select name from catalogue_items where is_active limit 1")
+    await withTenant(A, (db) => db.query('select app.set_lead_course($1, $2)', [lead_id, item.name.toUpperCase()]))
+    let l = await one('select course_item_id, custom from leads where id = $1', [lead_id])
+    assert.ok(l.course_item_id); assert.equal(l.custom.course_interest, undefined)
+    await withTenant(A, (db) => db.query('select app.set_lead_course($1, $2)', [lead_id, '  Spoken English ']))
+    l = await one('select course_item_id, custom from leads where id = $1', [lead_id])
+    assert.deepEqual([l.course_item_id, l.custom.course_interest], [null, 'Spoken English'])
+    const st = await one('select id from students where lead_id = $1', [lead_id])
+    await withTenant(A, (db) => db.query("select app.update_student($1, 'Kid R', 11, 'PCMB', 'GHS', 'CBSE', null, 16, 'Male')", [st.id]))
+    assert.deepEqual(await one('select name, grade, stream, age, gender from students where id = $1', [st.id]), { name: 'Kid R', grade: 11, stream: 'PCMB', age: 16, gender: 'Male' })
+    await denied(withTenant(B, (db) => db.query("select app.update_student($1, 'X', 5, null, null, null, null, null, null)", [st.id])))
   })
 
   test('add_student takes a qualification', async () => {

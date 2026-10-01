@@ -25,7 +25,7 @@ const newLead = z.object({
   age: z.union([z.coerce.number().int().min(1).max(99), z.literal('')]).optional(), gender: z.enum(['', 'Female', 'Male', 'Other']).optional(),
   board: z.string().trim().max(40).optional(),
   how: z.enum(['Walk-in', 'Phone call', 'Reference', 'Event', 'Other']), consent: z.literal('on').optional(),
-  centre_id: z.union([z.uuid(), z.literal('')]).optional(), course_item_id: z.union([z.uuid(), z.literal(''), z.literal('other')]).optional(), course_other: z.string().trim().max(120).optional(), idempotency_key: z.uuid(),
+  centre_id: z.union([z.uuid(), z.literal('')]).optional(), course: z.string().trim().max(120).optional(), idempotency_key: z.uuid(),
 })
 // Manual entry goes through the same gate as every other source: store raw -> normalise -> app.ingest_lead.
 export async function addLeadAction(_: FormState, form: FormData): Promise<FormState> {
@@ -39,9 +39,10 @@ export async function addLeadAction(_: FormState, form: FormData): Promise<FormS
       const { rows: [ctx] } = await db.query<{ country: string; tz: string }>(
         `select coalesce((select default_country from centres where id = $1), 'IN') as country,
                 coalesce((select timezone from centres where id = $1), 'Asia/Kolkata') as tz`, [centre])
-      // a typed course (not in the catalogue) is kept on the lead as custom.course_interest
-      const course = d.course_item_id === 'other' ? { course_item_id: '', custom: d.course_other ? { course_interest: d.course_other } : undefined } : {}
-      const raw = { ...d, ...course, course_other: undefined, source: { l1: 'Manual', l2: d.how }, consent: { status: d.consent ? 'granted' : 'unknown', source: 'manual_entry', evidence: { captured_by: c.user_id } } }
+      // a catalogue course is stored by id; anything else typed is kept on the lead as custom.course_interest
+      const item = d.course ? (await db.query<{ id: string | null }>('select app.course_id($1, $2) as id', [c.org_id, d.course])).rows[0]!.id : null
+      const course = item ? { course_item_id: item } : d.course ? { custom: { course_interest: d.course } } : {}
+      const raw = { ...d, ...course, course: undefined, source: { l1: 'Manual', l2: d.how }, consent: { status: d.consent ? 'granted' : 'unknown', source: 'manual_entry', evidence: { captured_by: c.user_id } } }
       const lead = normaliseLead(raw, ctx!.country, ctx!.tz)
       if (!lead) throw new Error('INVALID_PHONE')
       const { rows: [e] } = await db.query<{ id: string }>('select app.receive_event($1,$2,$3,$4) as id', ['manual', centre, `manual:${d.idempotency_key}`, JSON.stringify(raw)])
@@ -104,6 +105,21 @@ export async function studentAction(_: FormState, form: FormData): Promise<FormS
   const lv = splitLevel(p.data.level), grade = lv.grade ? Number(lv.grade) : null
   if (p.data.stream && !(grade && grade >= 11)) return { error: 'Streams apply to Class 11 and 12 only.' }
   return run('Student added.', () => tenant((db) => db.query("select app.add_student($1,$2,$3,$4,$5,$6,'{}',$7,$8,$9)", [p.data.lead_id, p.data.name, grade, p.data.stream, p.data.school ?? null, p.data.board ?? null, lv.qualification ?? null, p.data.age || null, p.data.gender || null])))
+}
+
+export async function courseAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ lead_id: z.uuid(), course: z.string().max(120) }).safeParse(fields(form))
+  if (!p.success) return { error: userMessage(new Error('INVALID')) }
+  return run(p.data.course.trim() ? 'Course saved.' : 'Course cleared.', () => tenant((db) => db.query('select app.set_lead_course($1,$2)', [p.data.lead_id, p.data.course])))
+}
+
+const studentEdit = student.omit({ lead_id: true }).extend({ student_id: z.uuid() })
+export async function studentEditAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = studentEdit.safeParse(fields(form))
+  if (!p.success) return { error: 'Student needs a name and a class or qualification.' }
+  const lv = splitLevel(p.data.level), grade = lv.grade ? Number(lv.grade) : null
+  if (p.data.stream && !(grade && grade >= 11)) return { error: 'Streams apply to Class 11 and 12 only.' }
+  return run('Student updated.', () => tenant((db) => db.query('select app.update_student($1,$2,$3,$4,$5,$6,$7,$8,$9)', [p.data.student_id, p.data.name, grade, p.data.stream, p.data.school ?? null, p.data.board ?? null, lv.qualification ?? null, p.data.age || null, p.data.gender || null])))
 }
 
 export async function contactAction(_: FormState, form: FormData): Promise<FormState> {

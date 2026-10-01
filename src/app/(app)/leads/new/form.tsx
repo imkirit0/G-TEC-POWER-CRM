@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { startTransition, useActionState, useState, useTransition } from 'react'
+import { CourseInput } from '@/components/course-input.tsx'
 import { levelLabel, LEVELS, splitLevel } from '@/lib/levels.ts'
 import { addLeadAction, checkPhoneAction, type PhoneCheck } from '../actions.ts'
 
@@ -12,7 +13,6 @@ export function NewLeadForm({ country, centres, allowPool, courses, idempotencyK
   const [bad, setBad] = useState(false)
   const [checking, start] = useTransition()
   const [grade, setGrade] = useState('')
-  const [course, setCourse] = useState(courses.length ? '' : 'other')
   const check = (v: string) => start(async () => { const r = v.replace(/\D/g, '').length >= 8 ? await checkPhoneAction(v, country) : null; setHit(r); setBad(!r && v.replace(/\D/g, '').length >= 10) })
   return (
     // submit by hand: a form `action` makes React clear every field when it returns, so an error would wipe the entry
@@ -36,11 +36,7 @@ export function NewLeadForm({ country, centres, allowPool, courses, idempotencyK
           <div className="sm:col-span-2"><label className="label" htmlFor="name">Contact name</label><input id="name" name="name" className="input" autoComplete="off" /></div>
           <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" className="input" autoComplete="off" /></div>
           <div><label className="label" htmlFor="how">How did they reach you?</label><select id="how" name="how" className="input"><option>Walk-in</option><option>Phone call</option><option>Reference</option><option>Event</option><option>Other</option></select></div>
-          <div className="sm:col-span-2"><label className="label" htmlFor={courses.length ? 'course_item_id' : 'course_other'}>Interested in</label>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {courses.length > 0 && <select id="course_item_id" name="course_item_id" className="input" value={course} onChange={(e) => setCourse(e.target.value)}><option value="">Not sure yet</option>{[...new Set(courses.map((c) => c.programme))].map((g) => <optgroup key={g} label={g}>{courses.filter((c) => c.programme === g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}<option value="other">Other (type it)</option></select>}
-              {course === 'other' && <>{courses.length === 0 && <input type="hidden" name="course_item_id" value="other" />}<input id="course_other" name="course_other" className="input" placeholder="Type the course, e.g. Python, Tally, Spoken English" autoFocus={courses.length > 0} maxLength={120} /></>}
-            </div></div>
+          <div className="sm:col-span-2"><label className="label" htmlFor="course">Interested in <span className="font-normal text-faint">(pick or type; leave empty if not sure)</span></label><CourseInput id="course" courses={courses} /></div>
           <div><label className="label" htmlFor="city">City</label><input id="city" name="city" className="input" /></div>
           <div><label className="label" htmlFor="state">State</label><input id="state" name="state" className="input" /></div>
           {centres.length > 0 && <div className="sm:col-span-2"><label className="label" htmlFor="centre_id">Centre</label>
