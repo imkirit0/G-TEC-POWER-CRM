@@ -9,7 +9,7 @@ let A: Claims, B: Claims, HQ: Claims, orgId: string
 before(async () => {
   await ensureSeed()
   orgId = (await one('select id from orgs')).id
-  A = await as('EKM-07', 'admin'); B = await as('KKD-03', 'admin'); HQ = await as('', 'hqadmin')
+  A = await as('KL7-7', 'admin'); B = await as('KL11-3', 'admin'); HQ = await as('', 'hqadmin')
 })
 after(async () => { await pool.end(); await workerPool.end(); await owner.end() })
 

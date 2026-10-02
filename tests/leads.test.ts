@@ -18,11 +18,11 @@ const hostileEvent = (payload: object, centre: string | null, key: string, chann
 before(async () => {
   await ensureSeed()
   orgId = (await one('select id from orgs')).id
-  centreA = (await one("select id from centres where code = 'EKM-07'")).id
-  centreA2 = (await one("select id from centres where code = 'EKM-01'")).id
-  centreB = (await one("select id from centres where code = 'KKD-03'")).id
-  A = await as('EKM-07', 'admin'); A1 = await as('EKM-07', 'counsellor1'); A2 = await as('EKM-07', 'counsellor2')
-  B = await as('KKD-03', 'admin'); HQ = await as('', 'hqadmin'); DM = await as('EKM', 'manager')
+  centreA = (await one("select id from centres where code = 'KL7-7'")).id
+  centreA2 = (await one("select id from centres where code = 'KL7-1'")).id
+  centreB = (await one("select id from centres where code = 'KL11-3'")).id
+  A = await as('KL7-7', 'admin'); A1 = await as('KL7-7', 'counsellor1'); A2 = await as('KL7-7', 'counsellor2')
+  B = await as('KL11-3', 'admin'); HQ = await as('', 'hqadmin'); DM = await as('EKM', 'manager')
 })
 after(async () => { await pool.end(); await workerPool.end(); await owner.end() })
 
@@ -121,7 +121,7 @@ describe('PRD s50 CRITICAL: Centre B against Lead A', () => {
       for (const q of ['9847012345', 'Asha Menon']) assert.deepEqual((await db.query('select app.search_lead_ids($1) as ids', [q])).rows[0].ids.filter((x: string) => x === leadA), [])
     })
     // the scope argument is only an index hint: forging Centre A's scope (or none) must still return nothing of A's
-    for (const forged of [A, HQ, {}]) assert.equal((await list(B, {}, forged)).some((r) => r.current_centre_code === 'EKM-07' || r.centre_code === 'EKM-07'), false)
+    for (const forged of [A, HQ, {}]) assert.equal((await list(B, {}, forged)).some((r) => r.current_centre_code === 'KL7-7' || r.centre_code === 'KL7-7'), false)
     for (const f of [{ q: 'Asha Menon' }, { q: '9847012345' }, { centre: centreA }, { owner: A1.user_id }, { ids: [leadA] }, { view: 'enquiry' }])
       assert.equal((await list(B, f)).some((r) => r.id === leadA), false, JSON.stringify(f))
   })
@@ -148,7 +148,7 @@ describe('PRD s50 CRITICAL: Centre B against Lead A', () => {
     while (await processExport(workerPool));
     assert.equal((await one('select row_count n from export_jobs where id = $1', [j.id])).n, 0)       // asked for Lead A by id: zero rows
     const file = readFileSync((await one('select file_path p from export_jobs where id = $1', [j2.id])).p, 'utf8')
-    assert.ok(!file.includes('Asha Menon') && !file.includes('EKM-07')); assert.ok(file.includes('KKD-03'))
+    assert.ok(!file.includes('Asha Menon') && !file.includes('KL7-7')); assert.ok(file.includes('KL11-3'))
     assert.ok(!file.includes('+919847012345') && /\+91•+\d{4}/.test(file), 'centre export is phone-masked without exports.unmasked_phone')
     await withTenant(A, async (db) => assert.equal((await db.query('select 1 from export_jobs where id = $1', [j2.id])).rowCount, 0))
     await owner.query("update role_permissions set allowed = false where role = 'CENTRE_ADMIN' and permission_key = 'leads.export'")
@@ -156,7 +156,7 @@ describe('PRD s50 CRITICAL: Centre B against Lead A', () => {
   test('HQ succeeds at all of it, and the export is audited', async () => {
     assert.ok((await list(HQ, { q: 'Asha Menon' })).some((r) => r.id === leadA))
     assert.ok((await list(HQ, { q: '98470 12345' })).some((r) => r.id === leadA))
-    assert.ok((await list(HQ, { centre: centreA })).every((r) => r.centre_code === 'EKM-07'))
+    assert.ok((await list(HQ, { centre: centreA })).every((r) => r.centre_code === 'KL7-7'))
     await withTenant(HQ, (db) => db.query('select app.add_note($1, $2)', [leadA, 'HQ reviewed']))
     const { rows: [j] } = await withTenant(HQ, (db) => db.query('select app.request_export($1) as id', [JSON.stringify({ ids: [leadA] })]))
     while (await processExport(workerPool));
@@ -166,7 +166,7 @@ describe('PRD s50 CRITICAL: Centre B against Lead A', () => {
     assert.deepEqual(log.rows.map((r) => r.action), ['export.requested', 'export.completed']); assert.equal(log.rows[1].metadata.row_count, 1)
   })
   test('District Manager sees the district only; impersonating HQ cannot write', async () => {
-    assert.ok((await list(DM, {})).some((r) => r.id === leadA)); assert.ok((await list(DM, {})).every((r) => r.centre_code.startsWith('EKM-')))
+    assert.ok((await list(DM, {})).some((r) => r.id === leadA)); assert.ok((await list(DM, {})).every((r) => r.centre_code.startsWith('KL7-')))
     await denied(withTenant({ ...HQ, role: 'CENTRE_ADMIN', centre_id: centreA, read_only: true }, (db) => db.query('select app.add_note($1, $2)', [leadA, 'x'])), /READ_ONLY/)
   })
 })

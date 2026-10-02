@@ -24,7 +24,7 @@ export default async function Centres() {
         <ActionForm action={createCentreAction} submit="Create centre" className="panel grid gap-3 p-4 sm:grid-cols-[8rem_9rem_1fr_11rem_auto] sm:items-end">
           <div><label className="label" htmlFor="district_id">District</label>
             <select id="district_id" name="district_id" className="input" required>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>
-          <div><label className="label" htmlFor="code">Centre code</label><input id="code" name="code" className="input uppercase" placeholder="EKM-08" required /></div>
+          <div><label className="label" htmlFor="code">Centre code</label><input id="code" name="code" className="input uppercase" placeholder="KL7-23" required /></div>
           <div><label className="label" htmlFor="name">Name</label><input id="name" name="name" className="input" required /></div>
           <div><label className="label" htmlFor="timezone">Timezone</label>
             <select id="timezone" name="timezone" className="input">{ZONES.map((z) => <option key={z}>{z}</option>)}</select></div>

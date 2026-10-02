@@ -31,8 +31,8 @@ const run = async () => { while (await tick(workerPool, deps)); }
 before(async () => {
   await ensureSeed()
   orgId = (await one('select id from orgs')).id
-  centreA = (await one("select id from centres where code = 'TSR-01'")).id; centreB = (await one("select id from centres where code = 'TSR-02'")).id
-  A = await as('TSR-01', 'admin'); A1 = await as('TSR-01', 'counsellor1'); B = await as('TSR-02', 'admin'); HQ = await as('', 'hqadmin'); SA = await as('', 'superadmin')
+  centreA = (await one("select id from centres where code = 'KL8-4'")).id; centreB = (await one("select id from centres where code = 'KL8-5'")).id
+  A = await as('KL8-4', 'admin'); A1 = await as('KL8-4', 'counsellor1'); B = await as('KL8-5', 'admin'); HQ = await as('', 'hqadmin'); SA = await as('', 'superadmin')
   await owner.query("update orgs set calling_start = '00:00', calling_end = '23:59:59', working_days = '{1,2,3,4,5,6,7}'")
 })
 after(async () => { await pool.end(); await workerPool.end(); await owner.end() })
@@ -126,13 +126,13 @@ describe('HQ routing rules and coverage (AS-2..5)', () => {
 })
 
 describe('referral (EL-1..3) and website / LMS events (brief s25)', () => {
-  test('purchase with ?ref=TSR-01 creates the lead under TSR-01; first referral wins inside the window', async () => {
-    assert.equal((await one("select code from referral_codes where centre_id = $1", [centreA])).code, 'TSR-01')
+  test('purchase with ?ref=KL8-4 creates the lead under KL8-4; first referral wins inside the window', async () => {
+    assert.equal((await one("select code from referral_codes where centre_id = $1", [centreA])).code, 'KL8-4')
     await withTenant(SA, (db) => db.query('select app.set_coupon($1, $2)', [centreA, 'thrissur10']))
     await ext('website', null, sha256('site-key-1'), 'website', 'site:6', { phone: '9847300020', name: 'Referred', ref: 'THRISSUR10' }); await processEvents(workerPool, deps)
     const l = await one("select current_centre_id c, referral_code r from leads where primary_phone = '+919847300020'")
     assert.deepEqual([l.c, l.r], [centreA, 'THRISSUR10'])
-    assert.equal((await one('select app.resolve_referral($1, (select parent_identity_id from leads where primary_phone = $2), $3) as c', [orgId, '+919847300020', 'TSR-02'])).c, centreA, 'second referral within 30 days does not steal credit')
+    assert.equal((await one('select app.resolve_referral($1, (select parent_identity_id from leads where primary_phone = $2), $3) as c', [orgId, '+919847300020', 'KL8-5'])).c, centreA, 'second referral within 30 days does not steal credit')
   })
   test('checkout_abandoned creates an immediate task with the cart (EL-10); demo_completed raises priority (EL-9); unknown parent is ignored, not lost', async () => {
     const lead = await one("select id, owner_user_id from leads where primary_phone = '+919847300020'")
@@ -188,7 +188,7 @@ describe('deals, catalogue and payments (DL-1..9, EL-4)', () => {
     assert.equal((await one("select count(*)::int n from tasks where lead_id = $1 and type = 'payment_followup'", [f])).n, 1)
   })
   test('direct purchase with no lead creates one with source Direct purchase and credits the referral centre', async () => {
-    await ext('payment', 'generic', null, 'payment', 'pay:P3:received', { status: 'received', amount: 15000, currency: 'INR', payment_id: 'P3', phone: '9847300040', name: 'Walk-in Buyer', email: 'b@example.com', ref: 'TSR-02', student_name: 'Buy Jr', grade: 11 }); await run()
+    await ext('payment', 'generic', null, 'payment', 'pay:P3:received', { status: 'received', amount: 15000, currency: 'INR', payment_id: 'P3', phone: '9847300040', name: 'Walk-in Buyer', email: 'b@example.com', ref: 'KL8-5', student_name: 'Buy Jr', grade: 11 }); await run()
     const l = await one("select current_centre_id c, source_l1, source_l2, lifecycle, total_paid from leads where primary_phone = '+919847300040'")
     assert.deepEqual([l.c, l.source_l1, l.source_l2, l.lifecycle, Number(l.total_paid)], [centreB, 'Website', 'Direct purchase', 'ENROLLED', 15000])
   })
@@ -232,8 +232,8 @@ describe('conversations, templates and broadcasts (CV-1..7)', () => {
     await owner.query("update conversations set session_expires_at = now() - interval '1 hour' where lead_id = $1", [leadId])
     await assert.rejects(withTenant(HQ, (db) => db.query('select app.queue_message($1, $2, $3)', [leadId, wa, 'x'])), /SESSION_EXPIRED/)
     tpl = (await withTenant(HQ, (db) => db.query("insert into templates (org_id, connection_id, name, body, status, external_id) values ($1, $2, 'welcome', 'Hello {{1}}, welcome to eLessons {{2}}', 'approved', 'T1') returning id", [orgId, wa]))).rows[0].id
-    const t = (await withTenant(HQ, (db) => db.query('select app.queue_message($1, $2, null, $3, $4) as id', [leadId, wa, tpl, JSON.stringify(['Parent', 'TSR-01'])]))).rows[0].id
-    assert.equal((await one('select body from messages where id = $1', [t])).body, 'Hello Parent, welcome to eLessons TSR-01')
+    const t = (await withTenant(HQ, (db) => db.query('select app.queue_message($1, $2, null, $3, $4) as id', [leadId, wa, tpl, JSON.stringify(['Parent', 'KL8-4'])]))).rows[0].id
+    assert.equal((await one('select body from messages where id = $1', [t])).body, 'Hello Parent, welcome to eLessons KL8-4')
     await denied(withTenant(A1, (db) => db.query('select app.queue_message($1, $2, $3)', [leadId, wa, 'x'])), /LEAD_NOT_FOUND/)
   })
   test('broadcast: list -> template -> queued per recipient, DNC / opted-out skipped, counts kept, pause works', async () => {
@@ -304,8 +304,8 @@ describe('renewals, payouts, merge, custom properties, dynamic lists, 2FA', () =
     await withTenant(SA, (db) => db.query("insert into payout_rules (org_id, centre_id, kind, rate) values ($1, $2, 'fixed', 500)", [orgId, centreB]))
     await denied(withTenant(HQ, (db) => db.query("insert into payout_rules (org_id, kind, rate) values ($1, 'percent', 99)", [orgId])))
     const rows = (await withTenant(HQ, (db) => db.query('select centre_code, enrolments, revenue, commission from payout_report order by centre_code'))).rows
-    assert.equal(Number(rows.find((r) => r.centre_code === 'TSR-01').commission), 1200); assert.equal(Number(rows.find((r) => r.centre_code === 'TSR-02').commission), 500)
-    assert.deepEqual((await withTenant(A, (db) => db.query('select centre_code from payout_report'))).rows.map((r) => r.centre_code), ['TSR-01'])
+    assert.equal(Number(rows.find((r) => r.centre_code === 'KL8-4').commission), 1200); assert.equal(Number(rows.find((r) => r.centre_code === 'KL8-5').commission), 500)
+    assert.deepEqual((await withTenant(A, (db) => db.query('select centre_code from payout_report'))).rows.map((r) => r.centre_code), ['KL8-4'])
   })
   test('merge keeps both timelines, moves children, hides the loser; cross-centre merge refused (LT-10)', async () => {
     const w = (await addLead(A, { phone: '9847300070', name: 'Winner' })).lead_id, x = (await addLead(A, { phone: '9847300071', name: 'Loser', email: 'l@example.com' })).lead_id
@@ -339,7 +339,7 @@ describe('renewals, payouts, merge, custom properties, dynamic lists, 2FA', () =
     await workerPool.query('select 1'); const { sha256: h } = await import('../src/lib/crypto.ts')
     await owner.query('select app.auth_mark_totp($1)', [h(r.token)])
     assert.equal((await claimsForToken(r.token))!.totp_required, false)
-    const c = await login('TSR-01', 'admin', 'dev-only-password-1', null, null); assert.ok(c.ok); assert.equal((await claimsForToken(c.token))!.totp_required, false)
+    const c = await login('KL8-4', 'admin', 'dev-only-password-1', null, null); assert.ok(c.ok); assert.equal((await claimsForToken(c.token))!.totp_required, false)
   })
   test('minutely scheduler runs without error', async () => { await minutely(workerPool, deps) })
 })

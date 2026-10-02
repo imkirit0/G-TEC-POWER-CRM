@@ -42,7 +42,7 @@ export async function createDistrictAction(_: FormState, form: FormData): Promis
 
 const centreSchema = z.object({
   district_id: z.uuid(), name: z.string().trim().min(2).max(80),
-  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,8}-[0-9]{2,4}$/, 'Code looks like EKM-07'),
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,8}-[0-9]{1,4}$/, 'Code looks like KL7-7'),
   timezone: z.enum(['Asia/Kolkata', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Qatar', 'Asia/Kuwait', 'Asia/Muscat', 'Asia/Bahrain']),
 })
 export async function createCentreAction(_: FormState, form: FormData): Promise<FormState> {

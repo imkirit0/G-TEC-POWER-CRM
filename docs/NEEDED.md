@@ -52,7 +52,7 @@ Everything below is either a **placeholder value currently in the code/config**,
 | Commission rules and rates | Admin → Payouts | **one sample rule: 10% of revenue** (seed only) | |
 | Referral attribution window | Admin → Lead configuration | 30 days, first referral wins | |
 | Renewal deal lead time | Admin → Lead configuration | 60 days before access ends | |
-| Final list of districts, centres and codes | Admin → Districts / Centres | 5 sample districts, 20 sample centres (`EKM-07` etc.) | |
+| Final list of districts, centres and codes | Admin → Districts / Centres | **done**: 14 ASOs, 235 centres with official codes (migration 0030). ASO login codes (`TVM`, `EKM`, …) were chosen by us; confirm | |
 | The real G-TEC POWER catalogue and prices (INR, AED, Gulf currencies, regions) | Catalogue | 2 sample items | |
 | Report ratio definitions to match Salesmax: Work Done % = leads with ≥1 attempt / total; Junk % = junk-disposition closes / total; Deal Conversion % = leads with a deal / total; Win % = enrolled / leads with a deal | `src/lib/reports.ts` | as stated | confirm: |
 | Lifecycle labels (Enquiry/Prospect/Interested/Dead/Enrolled) | Admin → Lead configuration | Salesmax names | |

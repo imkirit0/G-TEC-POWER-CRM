@@ -71,11 +71,11 @@ Every seeded account uses the password **`dev-only-password-1`** (override with 
 | Super Admin | *(blank)* | `superadmin` |
 | HQ Admin | *(blank)* | `hqadmin` |
 | PRO | *(blank)* | `hqcounsellor` |
-| ASO | district code: `EKM`, `KKD`, `TVM`, `TSR` or `DXB` | `manager` |
-| Center Director | any centre, e.g. `EKM-07` | `admin` |
-| Counsellor | any centre, e.g. `EKM-07` | `counsellor1`, `counsellor2` |
+| ASO | ASO code: `TVM`, `KLM`, `PTA`, `IDK`, `KTM`, `ALP`, `EKM`, `TSR`, `PKD`, `MLP`, `CLT`, `WYD`, `KNR` or `LKD` | `manager` |
+| Center Director | any centre, e.g. `KL7-7` | `admin` |
+| Counsellor | any centre, e.g. `KL7-7` | `counsellor1`, `counsellor2` |
 
-Centres: `EKM-01`…`EKM-08`, `KKD-01`…`KKD-04`, `TVM-01`…`TVM-03`, `TSR-01`…`TSR-03`, `DXB-01`, `DXB-02`. Sample leads are in `EKM-07`, `EKM-01`, `KKD-03` and `DXB-01`. `EKM-07` round-robins new leads between its two counsellors; every other centre sends them to its Center Director. Area Managers are not seeded; create one under **Admin → Users**.
+Centres: the real 235 G-TEC centres and 14 ASOs, loaded by migration `0030_gtec_centres.sql` (`KL1-4` Palayam … `LD-2` Kavaratti). Sample leads are in `KL7-7`, `KL7-1`, `KL11-3` and `KL1-4`. `KL7-7` round-robins new leads between its two counsellors; every other centre sends them to its Center Director. Area Managers are not seeded; create one under **Admin → Users**.
 
 ## Deploying a change
 

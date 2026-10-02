@@ -17,7 +17,7 @@ export default function LoginPage() {
               <h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-none text-ink">Sign in</h1>
               <p className="mt-1.5 text-[13px] text-muted">Use your centre code, username and password.</p>
               <div className="mt-5 space-y-4">
-                <div><label className="label" htmlFor="code">Centre code</label><input id="code" name="code" className="input uppercase" placeholder="EKM-07" autoCapitalize="characters" autoComplete="organization" aria-describedby="code-hint" /><p id="code-hint" className="mt-1.5 text-[12px] text-muted">HQ users leave this blank. ASOs and Area Managers use the district code.</p></div>
+                <div><label className="label" htmlFor="code">Centre code</label><input id="code" name="code" className="input uppercase" placeholder="KL7-7" autoCapitalize="characters" autoComplete="organization" aria-describedby="code-hint" /><p id="code-hint" className="mt-1.5 text-[12px] text-muted">HQ users leave this blank. ASOs and Area Managers use the district code.</p></div>
                 <div><label className="label" htmlFor="username">Username</label><input id="username" name="username" className="input" required autoComplete="username" autoCapitalize="none" /></div>
                 <div><label className="label" htmlFor="password">Password</label><input id="password" name="password" type="password" className="input" required autoComplete="current-password" /></div>
               </div>

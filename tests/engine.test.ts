@@ -11,8 +11,8 @@ const list = (c: Claims, f: object) => withTenant(c, async (db) => { const q = b
 before(async () => {
   await ensureSeed()
   await owner.query("update orgs set calling_start = '09:00', calling_end = '20:00', working_days = '{1,2,3,4,5,6}', sla_first_touch_minutes = 15")
-  centreA = (await one("select id from centres where code = 'EKM-02'")).id
-  A = await as('EKM-02', 'admin'); A1 = await as('EKM-02', 'counsellor1'); B = await as('KKD-02', 'admin'); HQ = await as('', 'hqadmin'); DM = await as('EKM', 'manager')
+  centreA = (await one("select id from centres where code = 'KL7-3'")).id
+  A = await as('KL7-3', 'admin'); A1 = await as('KL7-3', 'counsellor1'); B = await as('KL11-4', 'admin'); HQ = await as('', 'hqadmin'); DM = await as('EKM', 'manager')
 })
 after(async () => { await pool.end(); await workerPool.end(); await owner.end() })
 
@@ -100,8 +100,8 @@ describe('funnel report (RP-1, RP-2, RP-11)', () => {
     assert.equal((await list(A, { view: 'all', source: 'Meta', junk: '1' })).length, meta.junk)
     assert.equal((await list(A, { view: 'all', source: 'Meta', lifecycle: 'DEAD' })).length, meta.dead)
     assert.equal((await funnel(A, 'grade')).find((r) => r.key === '9').total, (await list(A, { view: 'all', grade: 9 })).length)
-    const byCentre = await funnel(A, 'centre'); assert.deepEqual(byCentre.map((r) => r.key), ['EKM-02'])
-    assert.ok((await funnel(DM, 'centre')).every((r) => r.key.startsWith('EKM-'))); assert.ok((await funnel(HQ, 'centre')).length > 1)
+    const byCentre = await funnel(A, 'centre'); assert.deepEqual(byCentre.map((r) => r.key), ['KL7-3'])
+    assert.ok((await funnel(DM, 'centre')).every((r) => r.key.startsWith('KL7-'))); assert.ok((await funnel(HQ, 'centre')).length > 1)
     assert.equal((await funnel(B, 'source', { source: 'Meta' })).reduce((n, r) => n + r.total, 0), 0)
   })
 })
@@ -115,7 +115,7 @@ describe('query builder (WS-4)', () => {
     const all = (await list(A, { view: 'all' })).length
     for (const bad of [{ join: 'and', rules: [{ field: 'primary_phone; drop table leads', op: 'eq', value: 'x' }] }, { join: 'and', rules: [{ field: 'attempts', op: 'gt', value: '1 or 1=1' }] }, 'not json'])
       assert.equal((await list(A, { view: 'all', qb: typeof bad === 'string' ? bad : JSON.stringify(bad) })).length, all)
-    assert.equal((await list(B, { view: 'all', qb: JSON.stringify({ join: 'or', rules: [{ field: 'source_l1', op: 'eq', value: 'Meta' }, { field: 'name', op: 'not_empty' }] }) })).some((r) => r.centre_code !== 'KKD-02'), false)
+    assert.equal((await list(B, { view: 'all', qb: JSON.stringify({ join: 'or', rules: [{ field: 'source_l1', op: 'eq', value: 'Meta' }, { field: 'name', op: 'not_empty' }] }) })).some((r) => r.centre_code !== 'KL11-4'), false)
   })
 })
 
