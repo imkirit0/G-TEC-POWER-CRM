@@ -9,7 +9,7 @@ import { BulkBar } from './bulk.tsx'
 import { SaveViewBar } from './saveview.tsx'
 import { LeadDrawer } from './drawer.tsx'
 
-const PAGE = 50
+const PAGE = 20
 type Row = { id: string; name: string | null; primary_phone: string | null; lifecycle: string; closed_reason: string | null; city: string | null; source_l1: string | null; source_l2: string | null
   next_followup_at: Date | null; next_followup_origin: string | null; owner_name: string | null; centre_code: string | null; disposition: string | null; attempts: number; created_at: Date; cursor: string; tags: string[] }
 
@@ -31,13 +31,18 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
     return { saved, rows: rows.rows, centres: centres?.rows ?? [], owners: owners.rows, lists: lists.rows, sources: labels.rows, claims: c, wide,
       perms: { assign: p['leads.assign'], transfer: p['leads.transfer'] && c.role !== 'CENTRE_ADMIN', pullBack: p['leads.transfer'] && (c.role === 'HQ_ADMIN' || c.role === 'SUPERADMIN'), exp: p['leads.export'], bulkSelect: p['leads.bulk_select'], viewPhone: p['leads.view_phone'], create: p['leads.create'], imp: p['leads.import'] } }
   })
-  const rows = data.rows.slice(0, PAGE), next = data.rows.length > PAGE ? rows.at(-1)!.cursor : null
+  const more = data.rows.length > PAGE
+  const rows = filters.before ? data.rows.slice(0, PAGE).reverse() : data.rows.slice(0, PAGE)
+  // going back there is always a next page (the one we came from); going forward there is a previous one unless this is the first
+  const next = rows.length && (filters.before || more) ? rows.at(-1)!.cursor : null
+  const prev = rows.length && (filters.before ? more : filters.cursor) ? rows[0]!.cursor : null
+  const at = { cursor: sp.cursor, before: sp.before }
   // app.search_lead_ids needs 3 letters (trigram floor) or 4 digits, and returns nothing below that: say so rather than "no matches".
   const tooShort = !!filters.q && filters.q.trim().length < 3 && filters.q.replace(/[^0-9]/g, '').length < 4
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams()
     // tab must be cleared too: the drawer appends its own &tab=, and a second one makes searchParams an array, killing every tab after the first
-    for (const [k, v] of Object.entries({ ...sp, cursor: undefined, lead: undefined, existing: undefined, tab: undefined, ...over })) if (v) u.set(k, v)
+    for (const [k, v] of Object.entries({ ...sp, cursor: undefined, before: undefined, lead: undefined, existing: undefined, tab: undefined, ...over })) if (v) u.set(k, v)
     return `/leads?${u}`
   }
   const ro = data.claims.read_only
@@ -81,7 +86,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
                     <td className="td"><input type="checkbox" name="ids" value={r.id} aria-label={`Select ${r.name ?? 'lead'}`} /></td>
                     <td className="td">
                       <div className="flex items-center gap-2.5"><Avatar name={r.name} />
-                        <div className="min-w-0"><Link href={qs({ lead: r.id, cursor: sp.cursor })} scroll={false} className="block truncate font-medium text-ink hover:text-brand">{r.name ?? <span className="text-muted">Unnamed parent</span>}</Link>
+                        <div className="min-w-0"><Link href={qs({ lead: r.id, ...at })} scroll={false} className="block truncate font-medium text-ink hover:text-brand">{r.name ?? <span className="text-muted">Unnamed parent</span>}</Link>
                           <div className="num text-[12px] text-muted">{fmtPhone(r.primary_phone)}{r.city ? ` · ${r.city}` : ''}</div>
                           <div className="mt-1 md:hidden"><Lifecycle state={r.lifecycle} /></div></div></div>
                     </td>
@@ -109,11 +114,12 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
       </BulkBar>
       <div className="flex items-center gap-3 text-[12.5px] text-muted">
         <span>{rows.length} shown</span>
-        {sp.cursor && <Link href={qs({})} className="btn btn-quiet h-8">First page</Link>}
+        {prev && <Link href={qs({})} className="btn btn-quiet h-8">First page</Link>}
+        {prev && <Link href={qs({ before: prev })} className="btn btn-quiet h-8">Previous {PAGE}</Link>}
         {next && <Link href={qs({ cursor: next })} className="btn btn-quiet h-8">Next {PAGE}</Link>}
         <span className="ml-auto hidden items-center gap-3 sm:inline-flex"><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-ink" />user-set</span><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full border border-faint" />system-set</span></span>
       </div>
-      {sp.lead && <LeadDrawer id={sp.lead} closeHref={qs({ cursor: sp.cursor })} tab={sp.tab ?? 'interactions'} baseHref={qs({ lead: sp.lead, cursor: sp.cursor })} existing={sp.existing === '1'} />}
+      {sp.lead && <LeadDrawer id={sp.lead} closeHref={qs(at)} tab={sp.tab ?? 'interactions'} baseHref={qs({ lead: sp.lead, ...at })} existing={sp.existing === '1'} />}
     </div>
   )
 }

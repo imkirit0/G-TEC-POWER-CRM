@@ -86,6 +86,7 @@ export const leadFilterSchema = z.object({
   qb: z.string().max(8000).optional().catch(undefined),          // JSON of Group
   ids: z.array(z.uuid()).max(5000).optional().catch(undefined),
   cursor: z.string().regex(/^[^|]+\|[0-9a-f-]{36}$/).optional().catch(undefined),
+  before: z.string().regex(/^[^|]+\|[0-9a-f-]{36}$/).optional().catch(undefined),   // walking back a page: rows newer than this
 })
 export type LeadFilters = z.infer<typeof leadFilterSchema>
 export type Scope = { role: string; centre_id: string | null; district_id: string | null; user_id: string }
@@ -136,12 +137,18 @@ export function leadWhere(input: unknown, params: unknown[], scope?: Scope): str
     const [at, id] = f.cursor.split('|')
     where.push(`(v.created_at, v.id) < (${p(at)}::timestamptz, ${p(id)}::uuid)`)
   }
+  if (f.before) {
+    const [at, id] = f.before.split('|')
+    where.push(`(v.created_at, v.id) > (${p(at)}::timestamptz, ${p(id)}::uuid)`)
+  }
   return where.join(' and ')
 }
 
 export function buildLeadQuery(input: unknown, limit: number, scope?: Scope): { sql: string; params: unknown[] } {
   const params: unknown[] = []
   const where = leadWhere(input, params, scope)
+  // `before` reads the nearest newer rows, so it walks ascending; the caller reverses them back to newest-first
+  const dir = leadFilterSchema.parse(input ?? {}).before ? 'asc' : 'desc'
   return {
     params,
     sql: `select v.id, v.name, v.primary_phone, v.email, v.lifecycle, v.closed_reason, v.country, v.city, v.tags, v.attempts, v.priority,
@@ -151,7 +158,7 @@ export function buildLeadQuery(input: unknown, limit: number, scope?: Scope): { 
                  u.display_name as owner_name, c.code as centre_code, d.name as disposition
           from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id
           left join dispositions d on d.id = v.last_disposition_id
-          where ${where} order by v.created_at desc, v.id desc limit ${Math.min(Math.max(limit | 0, 1), 1000)}`,
+          where ${where} order by v.created_at ${dir}, v.id ${dir} limit ${Math.min(Math.max(limit | 0, 1), 1000)}`,
   }
 }
 

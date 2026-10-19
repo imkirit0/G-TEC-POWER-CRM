@@ -378,3 +378,15 @@ describe('repeat enquiry from the action menu, CSV parsing', () => {
     assert.deepEqual(parseCsv('﻿Name,Phone\r\n"Menon, Asha","98470 12345"\r\n"Line\nbreak ""q""",1\n'), [['Name', 'Phone'], ['Menon, Asha', '98470 12345'], ['Line\nbreak "q"', '1'], ['']])
   })
 })
+
+describe('lead list paging', () => {
+  test('Previous (before) returns exactly the page Next (cursor) came from', async () => {
+    const page = (f: object) => withTenant(HQ, async (db) => { const q = buildLeadQuery({ view: 'all', ...f }, 3, HQ); return (await db.query<{ id: string; cursor: string }>(q.sql, q.params)).rows })
+    const first = await page({})
+    assert.equal(first.length, 3)
+    const second = await page({ cursor: first.at(-1)!.cursor })
+    assert.ok(second.length > 0)
+    const back = (await page({ before: second[0]!.cursor })).reverse()
+    assert.deepEqual(back.map((r) => r.id), first.map((r) => r.id))
+  })
+})
