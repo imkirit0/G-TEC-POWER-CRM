@@ -1,12 +1,17 @@
+import Link from 'next/link'
 import { ActionForm } from '@/components/form.tsx'
 import { can, tenant } from '@/lib/session.ts'
 import { createCentreAction, deactivateCentreAction, impersonateAction } from '../../actions.ts'
 import { centreSettingsAction, couponAction } from '../../more-actions.ts'
 
 const ZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Qatar', 'Asia/Kuwait', 'Asia/Muscat', 'Asia/Bahrain']
+const PAGE = 25
 
-export default async function Centres() {
-  const { centres, districts, manage, impersonate, site } = await tenant(async (db) => ({
+// ponytail: ~250 centres, so the full list is fetched and sliced here; move to limit/offset if it grows to thousands.
+export default async function Centres({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
+  const sp = await searchParams
+  const q = sp.q?.trim().slice(0, 60) ?? ''
+  const { centres: listed, districts, manage, impersonate, site } = await tenant(async (db) => ({
     site: (await db.query<{ w: string | null }>('select website_url as w from orgs')).rows[0]?.w?.replace(/\/$/, '') ?? null,
     manage: await can(db, 'centres.manage'),
     impersonate: await can(db, 'centres.impersonate'),
@@ -17,6 +22,12 @@ export default async function Centres() {
               (select count(*) from users u where u.centre_id = c.id and u.is_active)::int as users
        from centres c join districts d on d.id = c.district_id left join referral_codes r on r.centre_id = c.id order by c.code`)).rows,
   }))
+  const needle = q.toLowerCase()
+  const all = needle ? listed.filter((c) => `${c.code} ${c.name} ${c.district}`.toLowerCase().includes(needle)) : listed
+  const pages = Math.max(1, Math.ceil(all.length / PAGE))
+  const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? '', 10) || 1))
+  const centres = all.slice((page - 1) * PAGE, page * PAGE)
+  const href = (p: number) => '?' + new URLSearchParams(q ? { q, page: String(p) } : { page: String(p) }).toString()
   return (
     <div className="space-y-5">
       <h1 className="text-[22px] font-semibold leading-tight">Centres</h1>
@@ -30,6 +41,11 @@ export default async function Centres() {
             <select id="timezone" name="timezone" className="input">{ZONES.map((z) => <option key={z}>{z}</option>)}</select></div>
         </ActionForm>
       )}
+      <form className="flex flex-wrap gap-2">
+        <input type="search" name="q" defaultValue={q} className="input w-64" placeholder="Search code, name or district" aria-label="Search centres" />
+        <button className="btn btn-quiet">Search</button>
+        {q && <Link className="btn btn-quiet" href="?">Clear</Link>}
+      </form>
       <section className="panel overflow-x-auto">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className="th">Centre</th><th className="th">District</th><th className="th">Center Director</th><th className="th text-right">Users</th><th className="th">Status</th><th className="th" /></tr></thead>
@@ -67,9 +83,17 @@ export default async function Centres() {
                 </td>
               </tr>
             ))}
+            {centres.length === 0 && <tr><td className="td text-muted" colSpan={6}>No centres match.</td></tr>}
           </tbody>
         </table>
       </section>
+      {pages > 1 && (
+        <nav className="flex items-center gap-2 text-[13px]" aria-label="Pages">
+          {page > 1 && <Link className="btn btn-quiet" href={href(page - 1)}>Previous</Link>}
+          <span className="text-muted">Page {page} of {pages} · {all.length} centres</span>
+          {page < pages && <Link className="btn btn-quiet" href={href(page + 1)}>Next</Link>}
+        </nav>
+      )}
     </div>
   )
 }
