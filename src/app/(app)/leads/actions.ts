@@ -21,7 +21,7 @@ const newLead = z.object({
   phone: z.string().min(4).max(30), name: z.string().trim().max(120).optional(), email: z.string().trim().max(200).optional(),
   city: z.string().trim().max(80).optional(), state: z.string().trim().max(80).optional(),
   student_name: z.string().trim().max(120).optional(), grade: z.union([z.enum(LEVELS), z.literal('')]).optional(),
-  stream: z.enum(['', 'PCMB', 'PCMC', 'Commerce']).optional(), school: z.string().trim().max(160).optional(),
+  stream: z.string().trim().max(60).optional(), school: z.string().trim().max(160).optional(),
   age: z.union([z.coerce.number().int().min(1).max(99), z.literal('')]).optional(), gender: z.enum(['', 'Female', 'Male', 'Other']).optional(),
   board: z.string().trim().max(40).optional(),
   how: z.enum(['Walk-in', 'Phone call', 'Reference', 'Event', 'Other']), consent: z.literal('on').optional(),

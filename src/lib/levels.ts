@@ -1,6 +1,8 @@
 // A student's level: a school class (stored as students.grade 1-12) or a post-school qualification
 // (students.qualification). One picker in the UI; the DB keeps them apart so grade-based routing and reports still work.
 export const QUALIFICATIONS = ['Diploma', 'Degree', 'Post-graduate', 'Working professional', 'Other'] as const
+// Suggestions only: a student's stream is free text.
+export const STREAMS = ['PCMB', 'PCMC', 'Commerce', 'Humanities', 'Biology Science', 'Computer Science', 'Engineering', 'Medical', 'Arts']
 export const LEVELS = [...Array.from({ length: 12 }, (_, i) => String(i + 1)), ...QUALIFICATIONS]
 
 export const levelLabel = (grade: number | null | undefined, qualification?: string | null) =>

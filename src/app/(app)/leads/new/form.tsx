@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { startTransition, useActionState, useState, useTransition } from 'react'
 import { CourseInput } from '@/components/course-input.tsx'
-import { levelLabel, LEVELS, splitLevel } from '@/lib/levels.ts'
+import { levelLabel, LEVELS, splitLevel, STREAMS } from '@/lib/levels.ts'
 import { addLeadAction, checkPhoneAction, type PhoneCheck } from '../actions.ts'
 
 // LT-1: the form is a single phone field until the number is valid.
@@ -46,7 +46,8 @@ export function NewLeadForm({ country, centres, allowPool, courses, idempotencyK
           <legend className="sr-only">Student</legend>
           <div className="sm:col-span-2"><label className="label" htmlFor="student_name">Student name (you can add more later)</label><input id="student_name" name="student_name" className="input" autoComplete="off" /></div>
           <div><label className="label" htmlFor="grade">Class / qualification</label><select id="grade" name="grade" className="input" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">-</option>{LEVELS.map((v) => { const lv = splitLevel(v); return <option key={v} value={v}>{levelLabel(lv.grade ? +lv.grade : null, lv.qualification)}</option> })}</select></div>
-          {(grade === '11' || grade === '12') && <div><label className="label" htmlFor="stream">Stream</label><select id="stream" name="stream" className="input"><option value="">-</option><option>PCMB</option><option>PCMC</option><option>Commerce</option></select></div>}
+          <div><label className="label" htmlFor="stream">Stream</label><input id="stream" name="stream" list="streams" maxLength={60} className="input" placeholder="Type or pick" />
+            <datalist id="streams">{STREAMS.map((x) => <option key={x} value={x} />)}</datalist></div>
           <div><label className="label" htmlFor="age">Age</label><input id="age" name="age" type="number" inputMode="numeric" min={1} max={99} className="input num" /></div>
           <div><label className="label" htmlFor="gender">Gender</label><select id="gender" name="gender" className="input"><option value="">-</option><option>Female</option><option>Male</option><option>Other</option></select></div>
           <div><label className="label" htmlFor="school">School / college</label><input id="school" name="school" className="input" /></div>

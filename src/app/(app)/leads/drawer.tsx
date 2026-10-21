@@ -4,7 +4,7 @@ import { Avatar, fmtPhone, Lifecycle } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
 import { ActionForm } from '@/components/form.tsx'
 import { DatePicker } from '@/components/date-picker.tsx'
-import { levelLabel, LEVELS, splitLevel } from '@/lib/levels.ts'
+import { levelLabel, LEVELS, splitLevel, STREAMS } from '@/lib/levels.ts'
 import { perms, tenant } from '@/lib/session.ts'
 import { createDealAction, customValuesAction, mergeAction, paymentLinkAction } from '../more-actions.ts'
 import { CourseInput } from '@/components/course-input.tsx'
@@ -252,8 +252,6 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
     </div>
   </>)
 }
-
-const STREAMS = ['PCMB', 'PCMC', 'Commerce', 'Humanities', 'Biology Science', 'Computer Science', 'Engineering', 'Medical', 'Arts']
 
 // Same fields for adding and editing a student; s pre-fills them when editing.
 function StudentFields({ s, adding }: { adding?: boolean; s?: { name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null; board: string | null; age: number | null; gender: string | null } }) {
