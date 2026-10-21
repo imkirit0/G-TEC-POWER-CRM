@@ -127,7 +127,9 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
           {editable && <details className="mt-2"><summary className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-brand"><I.plus className="h-3.5 w-3.5" />Add student</summary>
             <ActionForm action={studentAction} submit="Add student" className="mt-2 space-y-2">
               <input type="hidden" name="lead_id" value={id} />
-              <StudentFields />
+              {l.name && <><input type="hidden" name="lead_name" value={l.name} />
+                <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="self" /> This contact is the student ({l.name})</label></>}
+              <StudentFields adding={!!l.name} />
             </ActionForm></details>}
         </section>
         <section className="panel p-3.5">
@@ -251,13 +253,16 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
   </>)
 }
 
+const STREAMS = ['PCMB', 'PCMC', 'Commerce', 'Humanities', 'Biology Science', 'Computer Science', 'Engineering', 'Medical', 'Arts']
+
 // Same fields for adding and editing a student; s pre-fills them when editing.
-function StudentFields({ s }: { s?: { name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null; board: string | null; age: number | null; gender: string | null } }) {
+function StudentFields({ s, adding }: { adding?: boolean; s?: { name: string; grade: number | null; qualification: string | null; stream: string | null; school: string | null; board: string | null; age: number | null; gender: string | null } }) {
   return <>
-    <input name="name" defaultValue={s?.name} className="input" placeholder="Student name" aria-label="Student name" required />
+    <input name="name" defaultValue={s?.name} className="input" placeholder={adding ? 'Student name (empty if the contact is the student)' : 'Student name'} aria-label="Student name" required={!adding} />
     <div className="grid grid-cols-2 gap-2">
       <select name="level" defaultValue={s ? String(s.grade ?? s.qualification ?? '') : undefined} className="input" aria-label="Class or qualification" required>{LEVELS.map((v) => { const lv = splitLevel(v); return <option key={v} value={v}>{levelLabel(lv.grade ? +lv.grade : null, lv.qualification)}</option> })}</select>
-      <select name="stream" defaultValue={s?.stream ?? ''} className="input" aria-label="Stream (11-12)"><option value="">No stream</option><option>PCMB</option><option>PCMC</option><option>Commerce</option></select>
+      <input name="stream" list="streams" defaultValue={s?.stream ?? ''} maxLength={60} className="input" placeholder="Stream (type or pick)" aria-label="Stream" />
+      <datalist id="streams">{STREAMS.map((x) => <option key={x} value={x} />)}</datalist>
     </div>
     <div className="grid grid-cols-2 gap-2">
       <input name="age" type="number" inputMode="numeric" min={1} max={99} defaultValue={s?.age ?? ''} className="input num" placeholder="Age" aria-label="Age" />
