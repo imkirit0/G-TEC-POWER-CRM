@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { LocalTime } from '@/components/client.tsx'
+import { ImportProgress, LocalTime } from '@/components/client.tsx'
 import { ActionForm } from '@/components/form.tsx'
 import { tenant } from '@/lib/session.ts'
 import { uploadImportAction } from '../actions.ts'
@@ -8,8 +8,9 @@ export default async function Imports() {
   const d = await tenant(async (db, c) => ({
     ro: c.read_only,
     centres: c.centre_id ? [] : (await db.query<{ id: string; code: string }>('select id, code from centres where is_active and accepts_inbound order by code')).rows,
-    batches: (await db.query<{ id: string; filename: string; status: string; row_count: number; created_at: Date; centre: string | null; by: string | null }>(
-      `select b.id, b.filename, b.status, b.row_count, b.created_at, c.code as centre, u.display_name as by from import_batches b
+    batches: (await db.query<{ id: string; filename: string; status: string; row_count: number; done: number; created_at: Date; centre: string | null; by: string | null }>(
+      `select b.id, b.filename, b.status, b.row_count, b.created_at, c.code as centre, u.display_name as by,
+              (select count(*) from inbound_events e where e.import_batch_id = b.id and e.processing_status in ('processed','dead'))::int as done from import_batches b
        left join centres c on c.id = b.centre_id left join users u on u.id = b.created_by order by b.created_at desc limit 50`)).rows,
   }))
   return (
@@ -27,7 +28,7 @@ export default async function Imports() {
           <thead className="border-b border-line"><tr><th className="th">File</th><th className="th">Centre</th><th className="th text-right">Rows</th><th className="th">Status</th><th className="th">Uploaded</th></tr></thead>
           <tbody className="divide-y divide-line">
             {d.batches.map((b) => <tr key={b.id}><td className="td"><Link className="font-medium hover:underline" href={`/leads/import/${b.id}`}>{b.filename}</Link></td><td className="td">{b.centre}</td>
-              <td className="td text-right tabular-nums">{b.row_count}</td><td className="td"><span className="chip">{b.status === 'mapping' ? 'Needs mapping' : b.status}</span></td>
+              <td className="td text-right tabular-nums">{b.row_count}</td><td className="td">{b.status === 'processing' ? <ImportProgress done={b.done} total={b.row_count} /> : <span className="chip">{b.status === 'mapping' ? 'Needs mapping' : b.status}</span>}</td>
               <td className="td text-muted">{b.by} · <LocalTime iso={b.created_at.toISOString()} /></td></tr>)}
             {d.batches.length === 0 && <tr><td colSpan={5} className="td text-muted">No imports yet.</td></tr>}
           </tbody>

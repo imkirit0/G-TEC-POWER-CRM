@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { ImportProgress } from '@/components/client.tsx'
 import { ActionForm } from '@/components/form.tsx'
 import { tenant } from '@/lib/session.ts'
 import { startImportAction } from '../../actions.ts'
@@ -46,7 +47,8 @@ export default async function ImportBatch({ params }: { params: Promise<{ id: st
           {Object.entries(OUTCOME).map(([k, label]) => <div key={k} className="px-4 py-3"><dt className="text-xs text-muted">{label}</dt><dd className="text-2xl font-semibold tabular-nums">{d.counts[k] ?? 0}</dd></div>)}
           <div className="px-4 py-3"><dt className="text-xs text-muted">{b.status === 'done' ? 'Errors' : 'Waiting'}</dt><dd className="text-2xl font-semibold tabular-nums">{b.status === 'done' ? d.counts.error ?? 0 : (d.counts.waiting ?? 0) + (d.counts.error ?? 0)}</dd></div>
         </dl>
-        {b.status === 'processing' && <p className="text-[13px] text-muted">Import is running in the background. <Link href={`/leads/import/${b.id}`} className="text-brand underline">Refresh</Link> to update the counts.</p>}
+        {b.status === 'processing' && <div className="space-y-1 text-[13px] text-muted"><ImportProgress done={b.row_count - (d.counts.waiting ?? 0) - (d.counts.error ?? 0)} total={b.row_count} />
+          <p>Import is running in the background; this page updates by itself.</p></div>}
         {(d.counts.error ?? 0) > 0 && <p role="alert" className="text-sm text-danger">Some rows were received but processing failed. They are kept and will be retried; HQ can replay them from Admin › Inbound events.</p>}
         {b.list_id && <Link href={`/leads?view=active&list=${b.list_id}`} className="btn btn-primary">View imported leads</Link>}
       </>}
