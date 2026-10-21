@@ -199,3 +199,16 @@ test('logs follow the org chart: Center Director sees their centre, ASO their di
   // HQ's own unstamped rows stay HQ-only
   await withTenant(DM, async (db) => assert.equal((await db.query("select 1 from audit_log a join users u on u.id = a.actor_user_id where u.role = 'HQ_ADMIN' and a.centre_id is null and a.district_id is null")).rowCount, 0))
 })
+
+test('one active Center Director per centre, unless the centre allows many', async () => {
+  const h = await hashPassword('x'.repeat(12))
+  await assert.rejects(withTenant(HQ, (db) => db.query("select app.create_user('director2','D2','CENTRE_ADMIN',$1,$2)", [h, centreB])), /ONE_CENTRE_ADMIN/)
+  await owner.query('update centres set many_directors = true where id = $1', [centreB])
+  try {
+    await withTenant(HQ, (db) => db.query("select app.create_user('director2','D2','CENTRE_ADMIN',$1,$2)", [h, centreB]))
+    assert.equal((await owner.query("select 1 from users where centre_id = $1 and role = 'CENTRE_ADMIN' and is_active", [centreB])).rowCount, 2)
+  } finally {
+    await owner.query("update users set is_active = false where username = 'director2'")
+    await owner.query('update centres set many_directors = false where id = $1', [centreB])
+  }
+})

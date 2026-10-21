@@ -26,7 +26,6 @@ const MESSAGES: Record<string, string> = {
 
 export function errorCode(e: unknown): keyof typeof MESSAGES {
   const err = e as { code?: string; message?: string; constraint?: string }
-  if (err.constraint === 'users_one_centre_admin') return 'ONE_CENTRE_ADMIN'
   const named = err.message?.split(':')[0]           // our own codes win over generic SQLSTATE mapping
   if (named && named in MESSAGES) return named
   if (err.code === '23505') return 'DUPLICATE'

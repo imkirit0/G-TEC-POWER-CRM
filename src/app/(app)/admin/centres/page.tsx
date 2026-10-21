@@ -18,7 +18,7 @@ export default async function Centres({ searchParams }: { searchParams: Promise<
     districts: (await db.query<{ id: string; code: string }>('select id, code from districts where is_active order by code')).rows,
     centres: (await db.query<{ id: string; code: string; name: string; district: string; timezone: string; is_active: boolean; admin: string | null; users: number; counsellor_lead_visibility: string; intra_centre_assignment: string; accepts_inbound: boolean; coupon: string | null }>(
       `select c.id, c.code, c.name, d.code as district, c.timezone, c.is_active, c.counsellor_lead_visibility, c.intra_centre_assignment, c.accepts_inbound, r.coupon_code as coupon,
-              (select u.display_name from users u where u.centre_id = c.id and u.role = 'CENTRE_ADMIN' and u.is_active) as admin,
+              (select string_agg(u.display_name, ', ' order by u.display_name) from users u where u.centre_id = c.id and u.role = 'CENTRE_ADMIN' and u.is_active) as admin,
               (select count(*) from users u where u.centre_id = c.id and u.is_active)::int as users
        from centres c join districts d on d.id = c.district_id left join referral_codes r on r.centre_id = c.id order by c.code`)).rows,
   }))
