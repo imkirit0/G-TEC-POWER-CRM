@@ -11,7 +11,7 @@ import { LeadDrawer } from './drawer.tsx'
 
 const PAGE = 20
 type Row = { id: string; name: string | null; primary_phone: string | null; lifecycle: string; closed_reason: string | null; city: string | null; source_l1: string | null; source_l2: string | null
-  next_followup_at: Date | null; next_followup_origin: string | null; owner_name: string | null; centre_code: string | null; disposition: string | null; attempts: number; created_at: Date; cursor: string; tags: string[] }
+  next_followup_at: Date | null; next_followup_origin: string | null; owner_name: string | null; added_by_name: string | null; many_directors: boolean | null; centre_code: string | null; disposition: string | null; attempts: number; created_at: Date; cursor: string; tags: string[] }
 
 export default async function Leads({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams
@@ -95,7 +95,8 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
                     <td className={`td whitespace-nowrap ${overdue ? 'font-medium text-danger' : ''}`}>
                       {r.next_followup_at ? <span className="inline-flex items-center gap-1.5">{overdue && <I.clock className="h-3.5 w-3.5" />}<LocalTime iso={r.next_followup_at.toISOString()} /><span title={r.next_followup_origin === 'user' ? 'Set by a user' : 'Set by the system'} className={`h-1.5 w-1.5 rounded-full ${r.next_followup_origin === 'user' ? 'bg-ink' : 'border border-faint'}`} /></span> : <span className="text-faint">-</span>}
                     </td>
-                    <td className="td hidden md:table-cell">{r.owner_name ?? <span className="chip text-warn">Unassigned</span>}</td>
+                    <td className="td hidden md:table-cell">{r.owner_name ?? <span className="chip text-warn">Unassigned</span>}
+                      {r.many_directors && r.added_by_name && <div className="text-[12px] text-muted">Added by {r.added_by_name}</div>}</td>
                     {data.wide && <td className="td hidden md:table-cell"><span className="font-medium">{r.centre_code ?? <span className="text-muted">HQ pool</span>}</span></td>}
                     <td className="td hidden text-muted lg:table-cell">{[r.source_l1, r.source_l2].filter(Boolean).join(' › ')}</td>
                     <td className="td hidden whitespace-nowrap text-muted lg:table-cell"><LocalTime iso={r.created_at.toISOString()} dateOnly /></td>

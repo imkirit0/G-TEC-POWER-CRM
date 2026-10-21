@@ -23,8 +23,9 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
   if (!/^[0-9a-f-]{36}$/.test(id)) return null
   const d = await tenant(async (db, c) => {
     const { rows: [lead] } = await db.query(
-      `select v.*, u.display_name as owner_name, c.code as centre_code, c.name as centre_name, o.code as origin_code, k.programme || ' · ' || k.name as course
+      `select v.*, u.display_name as owner_name, ab.display_name as added_by_name, c.many_directors, c.code as centre_code, c.name as centre_name, o.code as origin_code, k.programme || ' · ' || k.name as course
        from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id left join catalogue_items k on k.id = v.course_item_id
+       left join users ab on ab.id = v.added_by
        left join centres o on o.id = v.origin_centre_id where v.id = $1`, [id])
     if (!lead) return null
     const phones = await db.query<{ phone_e164: string; is_primary: boolean }>('select phone_e164, is_primary from lead_phone_list where lead_id = $1 order by is_primary desc', [id])
@@ -100,6 +101,7 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
         </section>
         <dl className="panel grid grid-cols-[6rem_1fr] gap-y-2 p-3.5">
           <dt className="text-muted">Owner</dt><dd>{l.owner_name ?? <span className="text-warn">Unassigned</span>}</dd>
+          {l.many_directors && <><dt className="text-muted">Added by</dt><dd>{l.added_by_name ?? <span className="text-muted">System / import</span>}</dd></>}
           <dt className="text-muted">Centre</dt><dd>{l.centre_code ? `${l.centre_code} · ${l.centre_name}` : 'HQ pool'}</dd>
           <dt className="pt-2 text-muted">Interested in</dt><dd>{editable
             ? <ActionForm action={courseAction} submit="Save" quiet className="flex flex-wrap items-start gap-1.5"><input type="hidden" name="lead_id" value={id} /><CourseInput courses={d.courses} defaultValue={l.course ?? (l.custom as Record<string, string>).course_interest ?? ''} className="min-w-[10rem] flex-1" /></ActionForm>

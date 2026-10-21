@@ -155,8 +155,9 @@ export function buildLeadQuery(input: unknown, limit: number, scope?: Scope): { 
                  v.source_l1, v.source_l2, v.source_l3, v.source_l4, v.next_followup_at, v.next_followup_origin, v.first_touch_at,
                  v.last_disposition_at, v.created_at, v.owner_user_id, v.deal_stage, v.total_paid, v.last_payment_status, v.sla_15_breached_at,
                  v.created_at::text || '|' || v.id as cursor,   -- text keeps microseconds; a JS Date would drop rows created in the same ms
-                 u.display_name as owner_name, c.code as centre_code, d.name as disposition
+                 u.display_name as owner_name, c.code as centre_code, d.name as disposition, ab.display_name as added_by_name, c.many_directors
           from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id
+          left join users ab on ab.id = v.added_by
           left join dispositions d on d.id = v.last_disposition_id
           where ${where} order by v.created_at ${dir}, v.id ${dir} limit ${Math.min(Math.max(limit | 0, 1), 1000)}`,
   }
