@@ -49,8 +49,9 @@ export async function createCentreAction(_: FormState, form: FormData): Promise<
   const p = centreSchema.safeParse(Object.fromEntries(form))
   if (!p.success) return { error: p.error.issues[0]!.message }
   return run('/admin/centres', `Centre ${p.data.code} created.`, () => tenant(async (db, c) => {
-    const d = await db.query<{ code: string }>('select code from districts where id = $1', [p.data.district_id])
-    if (!d.rows[0] || !p.data.code.startsWith(d.rows[0].code + '-')) throw new Error('INVALID')
+    // Official codes (KL1-4 under TVM) don't share the district code, so only check the district exists.
+    const d = await db.query('select 1 from districts where id = $1 and is_active', [p.data.district_id])
+    if (!d.rows[0]) throw new Error('DISTRICT_NOT_FOUND')
     await db.query('insert into centres (org_id, district_id, code, name, timezone) values ($1,$2,$3,$4,$5)',
       [c.org_id, p.data.district_id, p.data.code, p.data.name, p.data.timezone])
   }))
