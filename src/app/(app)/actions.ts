@@ -90,6 +90,13 @@ export async function createUserAction(_: FormState, form: FormData): Promise<Fo
     }))
 }
 
+export async function renameUserAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = userSchema.pick({ username: true, display_name: true }).extend({ user_id: z.uuid() }).safeParse(Object.fromEntries(form))
+  if (!p.success) return { error: p.error.issues[0]!.message }
+  return run('/admin/users', `Saved. They now sign in as ${p.data.username}.`, () =>
+    tenant((db) => db.query('select app.rename_user($1,$2,$3)', [p.data.user_id, p.data.username, p.data.display_name])))
+}
+
 export async function setUserActiveAction(form: FormData) {
   const p = z.object({ user_id: z.uuid(), active: z.enum(['true', 'false']) }).parse(Object.fromEntries(form))
   await tenant((db) => db.query('select app.set_user_active($1,$2)', [p.user_id, p.active === 'true']))  // failure surfaces in error.tsx

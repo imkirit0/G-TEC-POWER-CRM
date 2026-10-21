@@ -1,7 +1,7 @@
 import { ActionForm } from '@/components/form.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
 import { tenant } from '@/lib/session.ts'
-import { createUserAction, setUserActiveAction } from '../../actions.ts'
+import { createUserAction, renameUserAction, setUserActiveAction } from '../../actions.ts'
 
 export default async function Users() {
   const { users, centres, districts, me } = await tenant(async (db, c) => ({
@@ -42,14 +42,24 @@ export default async function Users() {
                 <td className="td"><span className="chip">{ROLE_LABEL[u.is_area_manager ? 'AREA_MANAGER' : u.role]}</span></td>
                 <td className="td text-muted">{u.last_login_at ? u.last_login_at.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'Never'}</td>
                 <td className="td"><span className={`chip ${u.is_active ? 'text-ok' : 'text-muted'}`}>{u.is_active ? 'Active' : 'Disabled'}</span></td>
-                <td className="td text-right">
+                <td className="td text-right"><div className="flex items-start justify-end gap-2">
+                  {me.role === 'SUPERADMIN' && !me.read_only && (
+                    <details className="relative">
+                      <summary className="btn btn-quiet cursor-pointer list-none">Edit</summary>
+                      <ActionForm action={renameUserAction} submit="Save" className="panel absolute right-0 z-10 mt-1 w-72 space-y-2 p-3 text-left shadow-lg">
+                        <input type="hidden" name="user_id" value={u.id} />
+                        <div><label className="label" htmlFor={`un-${u.id}`}>Username</label><input id={`un-${u.id}`} name="username" defaultValue={u.username} className="input" required autoCapitalize="none" /></div>
+                        <div><label className="label" htmlFor={`dn-${u.id}`}>Full name</label><input id={`dn-${u.id}`} name="display_name" defaultValue={u.display_name} className="input" required /></div>
+                      </ActionForm>
+                    </details>
+                  )}
                   {u.id !== me.user_id && !me.read_only && (
                     <form action={setUserActiveAction}>
                       <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="active" value={String(!u.is_active)} />
                       <button className={`btn ${u.is_active ? 'btn-danger' : 'btn-quiet'}`}>{u.is_active ? 'Disable' : 'Enable'}</button>
                     </form>
                   )}
-                </td>
+                </div></td>
               </tr>
             ))}
           </tbody>
