@@ -212,3 +212,16 @@ test('one active Center Director per centre, unless the centre allows many', asy
     await owner.query('update centres set many_directors = false where id = $1', [centreB])
   }
 })
+
+test('only Super Admin changes a role, never their own, and the scope follows the role', async () => {
+  const SA = await as('', 'superadmin')
+  await denied(withTenant(HQ, (db) => db.query("select app.set_user_role($1,'HQ_COUNSELLOR',null,null,false)", [userA])))
+  await denied(withTenant(SA, (db) => db.query("select app.set_user_role($1,'HQ_ADMIN',null,null,false)", [SA.user_id])))
+  try {
+    await withTenant(SA, (db) => db.query("select app.set_user_role($1,'HQ_COUNSELLOR',$2,null,false)", [userA, centreA]))
+    assert.deepEqual((await owner.query('select role, centre_id, district_id from users where id = $1', [userA])).rows[0], { role: 'HQ_COUNSELLOR', centre_id: null, district_id: null })
+  } finally {
+    await withTenant(SA, (db) => db.query("select app.set_user_role($1,'COUNSELLOR',$2,null,false)", [userA, centreA]))
+  }
+  assert.equal((await owner.query('select centre_id from users where id = $1', [userA])).rows[0].centre_id, centreA)
+})

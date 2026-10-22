@@ -97,6 +97,14 @@ export async function renameUserAction(_: FormState, form: FormData): Promise<Fo
     tenant((db) => db.query('select app.rename_user($1,$2,$3)', [p.data.user_id, p.data.username, p.data.display_name])))
 }
 
+export async function setUserRoleAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = userSchema.pick({ role: true, centre_id: true, district_id: true }).extend({ user_id: z.uuid() }).safeParse(Object.fromEntries(form))
+  if (!p.success) return { error: p.error.issues[0]!.message }
+  const am = p.data.role === 'AREA_MANAGER', role = am ? 'DISTRICT_MANAGER' : p.data.role
+  return run('/admin/users', 'Role saved. It applies from their next page load.', () =>
+    tenant((db) => db.query('select app.set_user_role($1,$2,$3,$4,$5)', [p.data.user_id, role, p.data.centre_id || null, p.data.district_id || null, am])))
+}
+
 export async function setUserActiveAction(form: FormData) {
   const p = z.object({ user_id: z.uuid(), active: z.enum(['true', 'false']) }).parse(Object.fromEntries(form))
   await tenant((db) => db.query('select app.set_user_active($1,$2)', [p.user_id, p.active === 'true']))  // failure surfaces in error.tsx

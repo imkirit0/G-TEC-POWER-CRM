@@ -1,15 +1,15 @@
 import { ActionForm } from '@/components/form.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
 import { tenant } from '@/lib/session.ts'
-import { createUserAction, renameUserAction, setUserActiveAction } from '../../actions.ts'
+import { createUserAction, renameUserAction, setUserActiveAction, setUserRoleAction } from '../../actions.ts'
 
 export default async function Users() {
   const { users, centres, districts, me } = await tenant(async (db, c) => ({
     me: c,
     centres: (await db.query<{ id: string; code: string }>('select id, code from centres where is_active order by code')).rows,
     districts: (await db.query<{ id: string; code: string }>('select id, code from districts where is_active order by code')).rows,
-    users: (await db.query<{ id: string; username: string; display_name: string; role: string; is_area_manager: boolean; scope: string; is_active: boolean; last_login_at: Date | null }>(
-      `select u.id, u.username, u.display_name, u.role, u.is_area_manager, u.is_active, u.last_login_at,
+    users: (await db.query<{ id: string; username: string; display_name: string; role: string; is_area_manager: boolean; centre_id: string | null; district_id: string | null; scope: string; is_active: boolean; last_login_at: Date | null }>(
+      `select u.id, u.username, u.display_name, u.role, u.is_area_manager, u.centre_id, u.district_id, u.is_active, u.last_login_at,
               coalesce(c.code, d.code, 'HQ') as scope
        from users u left join centres c on c.id = u.centre_id left join districts d on d.id = u.district_id
        order by scope, u.role, u.username limit 500`)).rows,
@@ -46,11 +46,24 @@ export default async function Users() {
                   {me.role === 'SUPERADMIN' && !me.read_only && (
                     <details className="relative">
                       <summary className="btn btn-quiet cursor-pointer list-none">Edit</summary>
-                      <ActionForm action={renameUserAction} submit="Save" className="panel absolute right-0 z-10 mt-1 w-72 space-y-2 p-3 text-left shadow-lg">
-                        <input type="hidden" name="user_id" value={u.id} />
-                        <div><label className="label" htmlFor={`un-${u.id}`}>Username</label><input id={`un-${u.id}`} name="username" defaultValue={u.username} className="input" required autoCapitalize="none" /></div>
-                        <div><label className="label" htmlFor={`dn-${u.id}`}>Full name</label><input id={`dn-${u.id}`} name="display_name" defaultValue={u.display_name} className="input" required /></div>
-                      </ActionForm>
+                      <div className="panel absolute right-0 z-10 mt-1 w-72 divide-y divide-line text-left shadow-lg">
+                        <ActionForm action={renameUserAction} submit="Save" className="space-y-2 p-3">
+                          <input type="hidden" name="user_id" value={u.id} />
+                          <div><label className="label" htmlFor={`un-${u.id}`}>Username</label><input id={`un-${u.id}`} name="username" defaultValue={u.username} className="input" required autoCapitalize="none" /></div>
+                          <div><label className="label" htmlFor={`dn-${u.id}`}>Full name</label><input id={`dn-${u.id}`} name="display_name" defaultValue={u.display_name} className="input" required /></div>
+                        </ActionForm>
+                        {u.id !== me.user_id && u.role !== 'SUPERADMIN' && (
+                          <ActionForm action={setUserRoleAction} submit="Save role" className="space-y-2 p-3">
+                            <input type="hidden" name="user_id" value={u.id} />
+                            <div><label className="label" htmlFor={`ro-${u.id}`}>Role</label>
+                              <select id={`ro-${u.id}`} name="role" defaultValue={u.is_area_manager ? 'AREA_MANAGER' : u.role} className="input">{roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
+                            <div><label className="label" htmlFor={`rc-${u.id}`}>Centre (Center Director, Counsellor)</label>
+                              <select id={`rc-${u.id}`} name="centre_id" defaultValue={u.centre_id ?? ''} className="input"><option value="">-</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>
+                            <div><label className="label" htmlFor={`rd-${u.id}`}>District (ASO, Area Manager)</label>
+                              <select id={`rd-${u.id}`} name="district_id" defaultValue={u.district_id ?? ''} className="input"><option value="">-</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>
+                          </ActionForm>
+                        )}
+                      </div>
                     </details>
                   )}
                   {u.id !== me.user_id && !me.read_only && (
