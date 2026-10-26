@@ -21,6 +21,10 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
     const q = buildLeadQuery(filters, PAGE, c, (page - 1) * PAGE)
     const wide = c.centre_id === null
     const rows = await db.query<Row>(q.sql, q.params)
+    // latest 3 notes per lead on this page, shown when hovering the name
+    const notes = await db.query<{ lead_id: string; note: string }>(
+      `select lead_id, note from (select lead_id, payload->>'note' as note, row_number() over (partition by lead_id order by id desc) as n
+         from activities where lead_id = any($1) and coalesce(payload->>'note', '') <> '') t where n <= 3`, [rows.rows.map((r) => r.id)])
     const countParams: unknown[] = []
     // ponytail: exact count on every page load; cap it (count up to N, show "N+") if big views get slow
     const total = Number((await db.query<{ n: string }>(`select count(*) as n from lead_list v where ${leadWhere(filters, countParams, c)}`, countParams)).rows[0]!.n)
@@ -32,10 +36,11 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
     const labels = await db.query<{ name: string }>('select distinct source_l1 as name from lead_list where source_l1 is not null limit 50')
     const saved = (await db.query<{ id: string; name: string; filters: object; shared_centre_id: string | null }>('select id, name, filters, shared_centre_id from saved_views order by name limit 30')).rows
     const p = await perms(db, ['leads.assign', 'leads.transfer', 'leads.export', 'leads.bulk_select', 'leads.view_phone', 'leads.create', 'leads.import'] as const)
-    return { saved, total, rows: rows.rows, centres: centres?.rows ?? [], owners: owners.rows, lists: lists.rows, sources: labels.rows, claims: c, wide,
+    return { saved, total, notes: notes.rows, rows: rows.rows, centres: centres?.rows ?? [], owners: owners.rows, lists: lists.rows, sources: labels.rows, claims: c, wide,
       perms: { assign: p['leads.assign'], transfer: p['leads.transfer'] && c.role !== 'CENTRE_ADMIN', pullBack: p['leads.transfer'] && (c.role === 'HQ_ADMIN' || c.role === 'SUPERADMIN'), exp: p['leads.export'], bulkSelect: p['leads.bulk_select'], viewPhone: p['leads.view_phone'], create: p['leads.create'], imp: p['leads.import'] } }
   })
   const rows = data.rows
+  const notesOf = (id: string) => data.notes.filter((n) => n.lead_id === id).map((n) => `• ${n.note}`).join('\n') || 'No notes yet'
   const pages = Math.max(1, Math.ceil(data.total / PAGE))
   // 1 … 4 5 [6] 7 8 … 20
   const nums = [...new Set([1, ...[-2, -1, 0, 1, 2].map((d) => page + d), pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b)
@@ -58,7 +63,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
       </div>
       {data.saved.length > 0 && <nav aria-label="Saved views" className="flex flex-wrap gap-1">{data.saved.map((v) => <Link key={v.id} href={`/leads?${new URLSearchParams(v.filters as Record<string, string>)}`} className="seg h-7 text-[12.5px]">★ {v.name}{v.shared_centre_id ? '' : <span className="ml-1 text-faint">private</span>}</Link>)}</nav>}
       <nav aria-label="Smart views" className="-mx-4 flex gap-0.5 overflow-x-auto px-4 lg:-mx-6 lg:px-6">
-        {(Object.keys(SMART_VIEWS) as SmartView[]).filter((v) => v !== 'all').map((v) => <Link key={v} href={qs({ view: v })} aria-current={filters.view === v ? 'page' : undefined} className="seg">{SMART_VIEWS[v].label}</Link>)}
+        {(Object.keys(SMART_VIEWS) as SmartView[]).filter((v) => v !== 'all').map((v) => <Link key={v} href={qs({ view: v })} aria-current={filters.view === v ? 'page' : undefined} title={SMART_VIEWS[v].hint} className="seg">{SMART_VIEWS[v].label}</Link>)}
       </nav>
       <form className="panel grid grid-cols-2 gap-2 p-2.5 md:grid-cols-4 lg:grid-cols-7">
         <input type="hidden" name="view" value={filters.view} />
@@ -89,7 +94,7 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
                     <td className="td"><input type="checkbox" name="ids" value={r.id} aria-label={`Select ${r.name ?? 'lead'}`} /></td>
                     <td className="td">
                       <div className="flex items-center gap-2.5"><Avatar name={r.name} />
-                        <div className="min-w-0"><Link href={qs({ lead: r.id, ...at })} scroll={false} className="block truncate font-medium text-ink hover:text-brand">{r.name ?? <span className="text-muted">Unnamed parent</span>}</Link>
+                        <div className="min-w-0"><Link href={qs({ lead: r.id, ...at })} scroll={false} title={notesOf(r.id)} className="block truncate font-medium text-ink hover:text-brand">{r.name ?? <span className="text-muted">Unnamed parent</span>}</Link>
                           <div className="num text-[12px] text-muted">{fmtPhone(r.primary_phone)}{r.city ? ` · ${r.city}` : ''}</div>
                           <div className="mt-1 md:hidden"><Lifecycle state={r.lifecycle} /></div></div></div>
                     </td>
