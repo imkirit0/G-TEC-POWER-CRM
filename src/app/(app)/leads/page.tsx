@@ -3,7 +3,7 @@ import { LocalTime, SelectAll } from '@/components/client.tsx'
 import { Avatar, Empty, fmtPhone, Lifecycle } from '@/components/ui.tsx'
 import { I } from '@/components/icons.tsx'
 import { DatePicker } from '@/components/date-picker.tsx'
-import { buildLeadQuery, leadFilterSchema, SMART_VIEWS, type SmartView } from '@/lib/leads-query.ts'
+import { buildLeadQuery, leadFilterSchema, leadWhere, SMART_VIEWS, type SmartView } from '@/lib/leads-query.ts'
 import { perms, tenant } from '@/lib/session.ts'
 import { BulkBar } from './bulk.tsx'
 import { SaveViewBar } from './saveview.tsx'
@@ -15,11 +15,15 @@ type Row = { id: string; name: string | null; primary_phone: string | null; life
 
 export default async function Leads({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams
-  const filters = leadFilterSchema.parse(sp)
+  const filters = { ...leadFilterSchema.parse(sp), cursor: undefined, before: undefined }
+  const page = Math.max(1, Math.floor(Number(sp.page)) || 1)
   const data = await tenant(async (db, c) => {
-    const q = buildLeadQuery(filters, PAGE + 1, c)
+    const q = buildLeadQuery(filters, PAGE, c, (page - 1) * PAGE)
     const wide = c.centre_id === null
     const rows = await db.query<Row>(q.sql, q.params)
+    const countParams: unknown[] = []
+    // ponytail: exact count on every page load; cap it (count up to N, show "N+") if big views get slow
+    const total = Number((await db.query<{ n: string }>(`select count(*) as n from lead_list v where ${leadWhere(filters, countParams, c)}`, countParams)).rows[0]!.n)
     const centres = wide ? await db.query<{ id: string; code: string }>('select id, code from centres where is_active order by code') : null
     const owners = await db.query<{ id: string; display_name: string; scope: string | null }>(
       `select u.id, u.display_name, c.code as scope from users u left join centres c on c.id = u.centre_id
@@ -28,21 +32,20 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
     const labels = await db.query<{ name: string }>('select distinct source_l1 as name from lead_list where source_l1 is not null limit 50')
     const saved = (await db.query<{ id: string; name: string; filters: object; shared_centre_id: string | null }>('select id, name, filters, shared_centre_id from saved_views order by name limit 30')).rows
     const p = await perms(db, ['leads.assign', 'leads.transfer', 'leads.export', 'leads.bulk_select', 'leads.view_phone', 'leads.create', 'leads.import'] as const)
-    return { saved, rows: rows.rows, centres: centres?.rows ?? [], owners: owners.rows, lists: lists.rows, sources: labels.rows, claims: c, wide,
+    return { saved, total, rows: rows.rows, centres: centres?.rows ?? [], owners: owners.rows, lists: lists.rows, sources: labels.rows, claims: c, wide,
       perms: { assign: p['leads.assign'], transfer: p['leads.transfer'] && c.role !== 'CENTRE_ADMIN', pullBack: p['leads.transfer'] && (c.role === 'HQ_ADMIN' || c.role === 'SUPERADMIN'), exp: p['leads.export'], bulkSelect: p['leads.bulk_select'], viewPhone: p['leads.view_phone'], create: p['leads.create'], imp: p['leads.import'] } }
   })
-  const more = data.rows.length > PAGE
-  const rows = filters.before ? data.rows.slice(0, PAGE).reverse() : data.rows.slice(0, PAGE)
-  // going back there is always a next page (the one we came from); going forward there is a previous one unless this is the first
-  const next = rows.length && (filters.before || more) ? rows.at(-1)!.cursor : null
-  const prev = rows.length && (filters.before ? more : filters.cursor) ? rows[0]!.cursor : null
-  const at = { cursor: sp.cursor, before: sp.before }
+  const rows = data.rows
+  const pages = Math.max(1, Math.ceil(data.total / PAGE))
+  // 1 … 4 5 [6] 7 8 … 20
+  const nums = [...new Set([1, ...[-2, -1, 0, 1, 2].map((d) => page + d), pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b)
+  const at = { page: sp.page }
   // app.search_lead_ids needs 3 letters (trigram floor) or 4 digits, and returns nothing below that: say so rather than "no matches".
   const tooShort = !!filters.q && filters.q.trim().length < 3 && filters.q.replace(/[^0-9]/g, '').length < 4
   const qs = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams()
     // tab must be cleared too: the drawer appends its own &tab=, and a second one makes searchParams an array, killing every tab after the first
-    for (const [k, v] of Object.entries({ ...sp, cursor: undefined, before: undefined, lead: undefined, existing: undefined, tab: undefined, ...over })) if (v) u.set(k, v)
+    for (const [k, v] of Object.entries({ ...sp, cursor: undefined, before: undefined, page: undefined, lead: undefined, existing: undefined, tab: undefined, ...over })) if (v) u.set(k, v)
     return `/leads?${u}`
   }
   const ro = data.claims.read_only
@@ -114,10 +117,17 @@ export default async function Leads({ searchParams }: { searchParams: Promise<Re
         </div>
       </BulkBar>
       <div className="flex items-center gap-3 text-[12.5px] text-muted">
-        <span>{rows.length} shown</span>
-        {prev && <Link href={qs({})} className="btn btn-quiet h-8">First page</Link>}
-        {prev && <Link href={qs({ before: prev })} className="btn btn-quiet h-8">Previous {PAGE}</Link>}
-        {next && <Link href={qs({ cursor: next })} className="btn btn-quiet h-8">Next {PAGE}</Link>}
+        <span className="tabular-nums">{data.total ? `${(page - 1) * PAGE + 1}–${(page - 1) * PAGE + rows.length} of ${data.total}` : '0 leads'}</span>
+        {pages > 1 && (
+          <nav aria-label="Pages" className="flex flex-wrap items-center gap-1">
+            {page > 1 && <Link href={qs({ page: page > 2 ? String(page - 1) : undefined })} aria-label="Previous page" className="seg w-8 justify-center px-0"><I.chevron className="h-4 w-4 rotate-180" /></Link>}
+            {nums.map((n, i) => <span key={n} className="contents">
+              {i > 0 && n - nums[i - 1]! > 1 && <span className="px-1 text-faint">…</span>}
+              <Link href={qs({ page: n > 1 ? String(n) : undefined })} aria-current={n === page ? 'page' : undefined} className="seg min-w-8 justify-center px-2 tabular-nums">{n}</Link>
+            </span>)}
+            {page < pages && <Link href={qs({ page: String(page + 1) })} aria-label="Next page" className="seg w-8 justify-center px-0"><I.chevron className="h-4 w-4" /></Link>}
+          </nav>
+        )}
         <span className="ml-auto hidden items-center gap-3 sm:inline-flex"><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-ink" />user-set</span><span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full border border-faint" />system-set</span></span>
       </div>
       {sp.lead && <LeadDrawer id={sp.lead} closeHref={qs(at)} tab={sp.tab ?? 'interactions'} baseHref={qs({ lead: sp.lead, ...at })} existing={sp.existing === '1'} />}

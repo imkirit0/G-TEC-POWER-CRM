@@ -144,7 +144,7 @@ export function leadWhere(input: unknown, params: unknown[], scope?: Scope): str
   return where.join(' and ')
 }
 
-export function buildLeadQuery(input: unknown, limit: number, scope?: Scope): { sql: string; params: unknown[] } {
+export function buildLeadQuery(input: unknown, limit: number, scope?: Scope, offset = 0): { sql: string; params: unknown[] } {
   const params: unknown[] = []
   const where = leadWhere(input, params, scope)
   // `before` reads the nearest newer rows, so it walks ascending; the caller reverses them back to newest-first
@@ -159,7 +159,7 @@ export function buildLeadQuery(input: unknown, limit: number, scope?: Scope): { 
           from lead_list v left join users u on u.id = v.owner_user_id left join centres c on c.id = v.current_centre_id
           left join users ab on ab.id = v.added_by
           left join dispositions d on d.id = v.last_disposition_id
-          where ${where} order by v.created_at ${dir}, v.id ${dir} limit ${Math.min(Math.max(limit | 0, 1), 1000)}`,
+          where ${where} order by v.created_at ${dir}, v.id ${dir} limit ${Math.min(Math.max(limit | 0, 1), 1000)} offset ${Math.max(offset | 0, 0)}`,
   }
 }
 
