@@ -14,6 +14,7 @@ export function OutcomeForm({ leadId, timezone, dispositions, action }: { leadId
   const [state, run, pending] = useActionState(action, null)
   const [picked, setPicked] = useState<D | null>(null)
   useEffect(() => { if (state?.ok) setPicked(null) }, [state])     // React resets the fields after a successful action; collapse the form too
+  const other = dispositions.find((d) => d.name === 'Other')
   const closes = picked && (picked.sentiment === 'negative' || picked.sentiment === 'junk')
   return (
     <form action={run} className="panel space-y-3 p-3.5">
@@ -21,7 +22,7 @@ export function OutcomeForm({ leadId, timezone, dispositions, action }: { leadId
       <fieldset>
         <legend className="mb-2.5 text-[13px] font-semibold">What happened on the call? <span className="font-normal text-faint">· tap one, then save</span></legend>
         <div className="space-y-2.5">
-          {GROUPS.map(([title, kinds]) => { const ds = dispositions.filter((d) => kinds.includes(d.sentiment)); return ds.length > 0 && (
+          {GROUPS.map(([title, kinds]) => { const ds = dispositions.filter((d) => kinds.includes(d.sentiment) && d.name !== 'Other'); return ds.length > 0 && (
             <div key={title}>
               <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{title}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -33,10 +34,16 @@ export function OutcomeForm({ leadId, timezone, dispositions, action }: { leadId
                 ))}
               </div>
             </div>) })}
+          {other && (
+            <label className="inline-block cursor-pointer">
+              <input type="radio" name="disposition_id" value={other.id} className="peer sr-only" required onChange={() => setPicked(other)} />
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-[13px] text-ink-2 transition-[background-color,color,border-color,transform] duration-150 hover:bg-sunken active:scale-[0.97] peer-focus-visible:ring-2 peer-focus-visible:ring-brand-ring peer-checked:border-solid peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white">+ Something else</span>
+            </label>
+          )}
         </div>
       </fieldset>
       {picked && <>
-        <textarea name="note" rows={2} className="input h-auto py-2" placeholder={picked.note_required ? 'Note (required for this outcome)' : 'Note (optional)'} aria-label="Note" required={picked.note_required} />
+        <textarea name="note" rows={2} className="input h-auto py-2" placeholder={picked === other ? 'What happened on the call?' : picked.note_required ? 'Note (required for this outcome)' : 'Note (optional)'} autoFocus={picked === other} aria-label="Note" required={picked.note_required} />
         {!closes && picked.followup !== 'none' && (
           <div className="text-sm">
             <span className="label">{picked.followup === 'user' ? `Call back at (required, ${timezone})` : `Next follow-up (${timezone}); leave empty to use the system schedule`}</span>
