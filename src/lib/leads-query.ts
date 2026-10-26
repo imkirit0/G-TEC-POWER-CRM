@@ -5,18 +5,18 @@ import { z } from 'zod'
 
 const ACTIVE = "v.lifecycle in ('ENQUIRY','PROSPECT','INTERESTED')"
 export const SMART_VIEWS = {
-  active: { label: 'All Active', where: ACTIVE },
-  enquiry: { label: 'Enquiry', where: "v.lifecycle = 'ENQUIRY'" },
-  assigned_today: { label: 'Assigned Today', where: `v.assigned_at >= date_trunc('day', now()) and ${ACTIVE}` },
-  never_picked: { label: 'Never Picked', where: "v.attempts = 0 and v.lifecycle = 'ENQUIRY'" },
-  prospect: { label: 'Prospect', where: "v.lifecycle = 'PROSPECT'" },
-  interested: { label: 'Interested', where: "v.lifecycle = 'INTERESTED'" },
-  customer: { label: 'Is Customer', where: 'v.is_customer' },
-  due: { label: 'Follow-up Due', where: "v.next_followup_at < date_trunc('day', now()) + interval '1 day' and v.next_followup_at >= date_trunc('day', now())" },
-  overdue: { label: 'Overdue', where: `v.next_followup_at < now() and ${ACTIVE}` },
-  unassigned: { label: 'Unassigned', where: `v.owner_user_id is null and ${ACTIVE}` },
-  worked: { label: 'Worked Leads', where: "v.lifecycle in ('DEAD','ENROLLED')" },
-  all: { label: 'All', where: 'true' },           // report drill-downs
+  active: { label: 'All leads', hint: 'Every lead still being worked', where: ACTIVE },
+  enquiry: { label: 'New', hint: 'Fresh enquiries, not yet qualified', where: "v.lifecycle = 'ENQUIRY'" },
+  assigned_today: { label: 'Assigned today', hint: 'Leads handed to someone today', where: `v.assigned_at >= date_trunc('day', now()) and ${ACTIVE}` },
+  never_picked: { label: 'Not called yet', hint: 'New leads with no call attempt', where: "v.attempts = 0 and v.lifecycle = 'ENQUIRY'" },
+  prospect: { label: 'Prospects', hint: 'Talked to, may be interested', where: "v.lifecycle = 'PROSPECT'" },
+  interested: { label: 'Interested', hint: 'Showed clear interest', where: "v.lifecycle = 'INTERESTED'" },
+  customer: { label: 'Customers', hint: 'Already paid / enrolled before', where: 'v.is_customer' },
+  due: { label: 'Call today', hint: 'Follow-ups scheduled for today', where: "v.next_followup_at < date_trunc('day', now()) + interval '1 day' and v.next_followup_at >= date_trunc('day', now())" },
+  overdue: { label: 'Missed follow-ups', hint: 'Follow-up time has passed', where: `v.next_followup_at < now() and ${ACTIVE}` },
+  unassigned: { label: 'No owner', hint: 'Nobody is handling these yet', where: `v.owner_user_id is null and ${ACTIVE}` },
+  worked: { label: 'Closed', hint: 'Enrolled or dropped', where: "v.lifecycle in ('DEAD','ENROLLED')" },
+  all: { label: 'All', hint: 'Everything, including closed', where: 'true' },           // report drill-downs
 } as const
 export type SmartView = keyof typeof SMART_VIEWS
 
