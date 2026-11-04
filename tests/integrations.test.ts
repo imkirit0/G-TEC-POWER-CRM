@@ -288,6 +288,26 @@ describe('automation engine (brief s32, AU-1..4)', () => {
     assert.equal((await one("select status from webhook_deliveries where payload->>'lead_id' = $1", [l3])).status, 'dead')
     void wa
   })
+  test('a webhook to a registered connection is signed and carries lead, students, payment; an unregistered URL stays bare and unsigned', async () => {
+    const secret = 'erp-secret', url = 'https://hooks.example.com/erp', bare = 'https://hooks.example.com/bare'
+    await owner.query("insert into connections (org_id, kind, name, status, secret_enc, config) values ($1, 'outbound_webhook', 'ERP', 'connected', $2, $3)", [orgId, encrypt(secret), JSON.stringify({ url })])
+    await withTenant(HQ, (db) => db.query(`insert into automation_rules (org_id, name, trigger, actions, quiet_hours) values ($1, 'To ERP', 'lead_created', $2, false)`, [orgId, JSON.stringify([{ type: 'webhook', url }, { type: 'webhook', url: bare }])]))
+    const lead = (await addLead(A1, { phone: '9847300063', name: 'Erp Parent' })).lead_id
+    await workerPool.query('select app.run_automation()')
+    const sent: Record<string, { sig: string | null; raw: string }> = {}
+    await owner.query("update webhook_deliveries set next_retry_at = now() where status = 'pending'")
+    await processDeliveries(workerPool, { ...deps, fetch: (async (u: string | URL | Request, init?: RequestInit) => {
+      sent[String(u)] = { sig: new Headers(init?.headers).get('x-elessons-signature'), raw: String(init?.body) }
+      return new Response('', { status: 200 })
+    }) as typeof fetch })
+    const erp = sent[url]!, plain = sent[bare]!
+    assert.equal(erp.sig, 'sha256=' + hmacHex(secret, erp.raw))
+    const { data } = JSON.parse(erp.raw)
+    assert.equal(data.lead.id, lead); assert.equal(data.lead.name, 'Erp Parent'); assert.equal(data.lead.phone, '+919847300063'); assert.ok(Array.isArray(data.students))
+    assert.equal(plain.sig, null); assert.equal(JSON.parse(plain.raw).data.lead, undefined)
+    const stored = await one("select payload from webhook_deliveries where url = $1 and payload->>'lead_id' = $2", [url, lead])
+    assert.equal(stored.payload.lead, undefined, 'personal data is not copied into the queue')
+  })
 })
 
 describe('renewals, payouts, merge, custom properties, dynamic lists, 2FA', () => {

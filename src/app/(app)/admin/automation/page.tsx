@@ -23,6 +23,7 @@ export default async function Automation() {
         <div><label className="label" htmlFor="actions">Actions (JSON array)</label><textarea id="actions" name="actions" rows={3} className="input h-auto py-2 font-mono text-xs" required placeholder={JSON.stringify([{ type: 'send_whatsapp', template_id: d.templates[0]?.id ?? 'TEMPLATE_ID' }, { type: 'create_task', title: 'Follow up on demo', due_in_minutes: 1440 }])} /></div></div>
       <details className="text-xs text-muted"><summary className="cursor-pointer">Action reference</summary><pre className="mt-1 whitespace-pre-wrap">{`send_whatsapp {template_id}   send_email {subject, body}   create_task {title, task_type, due_in_minutes}   add_tag {tag}
 add_to_list {list_id}   assign / change_owner {user_id}   webhook {url https://…}   notify_user {user_id?, title, body}
+webhook: signed and sent with lead details only if the url exactly matches an Outbound webhook connection in Integrations.
 Templates: ${d.templates.map((t) => `${t.name}=${t.id}`).join(' · ') || 'none approved yet'}   Lists: ${d.lists.map((l) => `${l.name}=${l.id}`).join(' · ') || 'none'}`}</pre></details>
     </ActionForm>}
     <Table head={['Rule', 'Trigger', 'Scope', 'Actions', '#Runs (7d)', '#Failed', 'Status', '']} empty={d.rules.length ? undefined : 'No rules yet. Seed ideas (AU-2): welcome on new lead, demo link on "Demo requested", nudge 30 min after abandoned checkout, receipt on payment.'}>

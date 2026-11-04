@@ -12,7 +12,7 @@ Connector = Connect / Receive / Map / Health (PRD s9). Every inbound payload is 
 | Payment gateway | built, gateway unknown | `/api/webhooks/payment?gateway=` with adapters `generic`, `razorpay`, `stripe` (field names unverified against vendor docs). |
 | Generic API | built | `/api/v1/leads`, bearer key, idempotency key. |
 | Google Ads lead forms | built (as a keyed webhook) | create a `google_ads` connection; POST the form payload with the key. |
-| Outbound webhooks | built | signed, retried, dead-lettered. |
+| Outbound webhooks | built | automation `webhook` action; retried, dead-lettered. Signed (`X-Elessons-Signature: sha256=<HMAC of raw body>`) and carrying `lead`, `students`, `payment` only when the URL exactly matches an "Outbound webhook" connection; otherwise bare and unsigned. |
 | Email sending | **not built** | provider not chosen (NEEDED.md). |
 | Google Sheets, email-to-lead, Google offline conversions, Instagram/Messenger, telephony, Gmail/Meet/Calendly/Jotform/Forms | not built | P2 |
 
