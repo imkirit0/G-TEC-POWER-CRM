@@ -46,35 +46,39 @@ export default async function Users() {
                   {me.role === 'SUPERADMIN' && !me.read_only && (
                     <details name="user-edit" className="relative">
                       <summary className="btn btn-quiet cursor-pointer list-none">Edit</summary>
-                      <div className="panel absolute right-0 z-10 mt-1 w-72 divide-y divide-line text-left shadow-lg">
-                        <ActionForm action={renameUserAction} submit="Save" className="space-y-2 p-3">
+                      <div className="panel absolute right-0 z-10 mt-1.5 w-80 divide-y divide-line overflow-hidden text-left shadow-lg">
+                        <ActionForm action={renameUserAction} submit="Save" className="space-y-3 p-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Identity</p>
                           <input type="hidden" name="user_id" value={u.id} />
                           <div><label className="label" htmlFor={`un-${u.id}`}>Username</label><input id={`un-${u.id}`} name="username" defaultValue={u.username} className="input" required autoCapitalize="none" /></div>
                           <div><label className="label" htmlFor={`dn-${u.id}`}>Full name</label><input id={`dn-${u.id}`} name="display_name" defaultValue={u.display_name} className="input" required /></div>
                         </ActionForm>
                         {u.id !== me.user_id && (
-                          <ActionForm action={resetPasswordAction} submit="Reset password" className="space-y-2 p-3">
+                          <ActionForm action={resetPasswordAction} submit="Reset password" className="space-y-3 p-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Password</p>
                             <input type="hidden" name="user_id" value={u.id} />
-                            <div><label className="label" htmlFor={`pw-${u.id}`}>Temporary password</label><input id={`pw-${u.id}`} name="password" type="password" className="input" required minLength={10} autoComplete="new-password" /></div>
-                            <p className="text-muted">They must change it at next sign-in; their other sessions end.</p>
+                            <div><label className="label" htmlFor={`pw-${u.id}`}>Temporary password</label><input id={`pw-${u.id}`} name="password" type="password" className="input" required minLength={10} autoComplete="new-password" placeholder="At least 10 characters" /></div>
+                            <p className="text-[12px] leading-snug text-muted">They must change it at next sign-in; their other sessions end.</p>
                           </ActionForm>
                         )}
                         {u.id !== me.user_id && u.role !== 'SUPERADMIN' && (
-                          <ActionForm action={setUserRoleAction} submit="Save role" className="space-y-2 p-3">
+                          <ActionForm action={setUserRoleAction} submit="Save role" className="space-y-3 p-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Role &amp; scope</p>
                             <input type="hidden" name="user_id" value={u.id} />
                             <div><label className="label" htmlFor={`ro-${u.id}`}>Role</label>
                               <select id={`ro-${u.id}`} name="role" defaultValue={u.is_area_manager ? 'AREA_MANAGER' : u.role} className="input">{roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
-                            <div><label className="label" htmlFor={`rc-${u.id}`}>Centre (Center Director, Counsellor)</label>
-                              <select id={`rc-${u.id}`} name="centre_id" defaultValue={u.centre_id ?? ''} className="input"><option value="">-</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>
-                            <div><label className="label" htmlFor={`rd-${u.id}`}>District (ASO, Area Manager)</label>
-                              <select id={`rd-${u.id}`} name="district_id" defaultValue={u.district_id ?? ''} className="input"><option value="">-</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>
+                            <div><label className="label" htmlFor={`rc-${u.id}`}>Centre <span className="text-muted">(Center Director, Counsellor)</span></label>
+                              <select id={`rc-${u.id}`} name="centre_id" defaultValue={u.centre_id ?? ''} className="input"><option value="">—</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>
+                            <div><label className="label" htmlFor={`rd-${u.id}`}>District <span className="text-muted">(ASO, Area Manager)</span></label>
+                              <select id={`rd-${u.id}`} name="district_id" defaultValue={u.district_id ?? ''} className="input"><option value="">—</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>
                           </ActionForm>
                         )}
                         {u.id !== me.user_id && u.role !== 'SUPERADMIN' && (
-                          <ActionForm action={deleteUserAction} submit="Delete user" danger className="space-y-2 p-3">
+                          <ActionForm action={deleteUserAction} submit="Delete user" danger className="space-y-3 bg-danger-soft p-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-danger">Danger zone</p>
                             <input type="hidden" name="user_id" value={u.id} />
-                            <p className="text-muted">Permanent. Only works if they have no leads or activity — otherwise disable instead.</p>
-                            <label className="flex items-center gap-2" htmlFor={`del-${u.id}`}><input id={`del-${u.id}`} type="checkbox" name="confirm" required /> I understand this cannot be undone</label>
+                            <p className="text-[12px] leading-snug text-muted">Permanent. Only works if they have no leads or activity — otherwise disable instead.</p>
+                            <label className="flex items-start gap-2 text-[13px]" htmlFor={`del-${u.id}`}><input id={`del-${u.id}`} type="checkbox" name="confirm" required className="mt-0.5" /> <span>I understand this cannot be undone</span></label>
                           </ActionForm>
                         )}
                       </div>
