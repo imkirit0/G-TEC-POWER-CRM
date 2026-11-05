@@ -90,6 +90,19 @@ export async function createUserAction(_: FormState, form: FormData): Promise<Fo
     }))
 }
 
+export async function resetPasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ user_id: z.uuid(), password: z.string() }).safeParse(Object.fromEntries(form))
+  if (!p.success) return { error: 'Enter a temporary password.' }
+  const bad = passwordProblem(p.data.password)
+  if (bad) return { error: bad }
+  const hash = await hashPassword(p.data.password)
+  return run('/admin/users', 'Password reset. They must change it at next sign-in, and their other sessions are signed out.', () =>
+    tenant((db, c) => {
+      if (c.role !== 'SUPERADMIN') throw new Error('PERMISSION_DENIED')
+      return db.query('select app.set_user_password($1,$2)', [p.data.user_id, hash])  // DB re-checks scope and audits
+    }))
+}
+
 export async function renameUserAction(_: FormState, form: FormData): Promise<FormState> {
   const p = userSchema.pick({ username: true, display_name: true }).extend({ user_id: z.uuid() }).safeParse(Object.fromEntries(form))
   if (!p.success) return { error: p.error.issues[0]!.message }

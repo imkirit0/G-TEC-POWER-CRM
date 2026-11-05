@@ -1,7 +1,7 @@
 import { ActionForm } from '@/components/form.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
 import { tenant } from '@/lib/session.ts'
-import { createUserAction, renameUserAction, setUserActiveAction, setUserRoleAction } from '../../actions.ts'
+import { createUserAction, renameUserAction, resetPasswordAction, setUserActiveAction, setUserRoleAction } from '../../actions.ts'
 
 export default async function Users() {
   const { users, centres, districts, me } = await tenant(async (db, c) => ({
@@ -52,6 +52,13 @@ export default async function Users() {
                           <div><label className="label" htmlFor={`un-${u.id}`}>Username</label><input id={`un-${u.id}`} name="username" defaultValue={u.username} className="input" required autoCapitalize="none" /></div>
                           <div><label className="label" htmlFor={`dn-${u.id}`}>Full name</label><input id={`dn-${u.id}`} name="display_name" defaultValue={u.display_name} className="input" required /></div>
                         </ActionForm>
+                        {u.id !== me.user_id && (
+                          <ActionForm action={resetPasswordAction} submit="Reset password" className="space-y-2 p-3">
+                            <input type="hidden" name="user_id" value={u.id} />
+                            <div><label className="label" htmlFor={`pw-${u.id}`}>Temporary password</label><input id={`pw-${u.id}`} name="password" type="password" className="input" required minLength={10} autoComplete="new-password" /></div>
+                            <p className="text-muted">They must change it at next sign-in; their other sessions end.</p>
+                          </ActionForm>
+                        )}
                         {u.id !== me.user_id && u.role !== 'SUPERADMIN' && (
                           <ActionForm action={setUserRoleAction} submit="Save role" className="space-y-2 p-3">
                             <input type="hidden" name="user_id" value={u.id} />
