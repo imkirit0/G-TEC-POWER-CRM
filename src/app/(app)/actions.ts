@@ -103,6 +103,16 @@ export async function resetPasswordAction(_: FormState, form: FormData): Promise
     }))
 }
 
+export async function deleteUserAction(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ user_id: z.uuid(), confirm: z.literal('on') }).safeParse(Object.fromEntries(form))
+  if (!p.success) return { error: 'Tick the box to confirm this permanent deletion.' }
+  return run('/admin/users', 'User deleted.', () =>
+    tenant((db, c) => {
+      if (c.role !== 'SUPERADMIN') throw new Error('PERMISSION_DENIED')
+      return db.query('select app.delete_user($1)', [p.data.user_id])  // DB clears sessions, blocks users with history
+    }))
+}
+
 export async function renameUserAction(_: FormState, form: FormData): Promise<FormState> {
   const p = userSchema.pick({ username: true, display_name: true }).extend({ user_id: z.uuid() }).safeParse(Object.fromEntries(form))
   if (!p.success) return { error: p.error.issues[0]!.message }

@@ -1,7 +1,7 @@
 import { ActionForm } from '@/components/form.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
 import { tenant } from '@/lib/session.ts'
-import { createUserAction, renameUserAction, resetPasswordAction, setUserActiveAction, setUserRoleAction } from '../../actions.ts'
+import { createUserAction, deleteUserAction, renameUserAction, resetPasswordAction, setUserActiveAction, setUserRoleAction } from '../../actions.ts'
 
 export default async function Users() {
   const { users, centres, districts, me } = await tenant(async (db, c) => ({
@@ -44,7 +44,7 @@ export default async function Users() {
                 <td className="td"><span className={`chip ${u.is_active ? 'text-ok' : 'text-muted'}`}>{u.is_active ? 'Active' : 'Disabled'}</span></td>
                 <td className="td text-right"><div className="flex items-start justify-end gap-2">
                   {me.role === 'SUPERADMIN' && !me.read_only && (
-                    <details className="relative">
+                    <details name="user-edit" className="relative">
                       <summary className="btn btn-quiet cursor-pointer list-none">Edit</summary>
                       <div className="panel absolute right-0 z-10 mt-1 w-72 divide-y divide-line text-left shadow-lg">
                         <ActionForm action={renameUserAction} submit="Save" className="space-y-2 p-3">
@@ -68,6 +68,13 @@ export default async function Users() {
                               <select id={`rc-${u.id}`} name="centre_id" defaultValue={u.centre_id ?? ''} className="input"><option value="">-</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select></div>
                             <div><label className="label" htmlFor={`rd-${u.id}`}>District (ASO, Area Manager)</label>
                               <select id={`rd-${u.id}`} name="district_id" defaultValue={u.district_id ?? ''} className="input"><option value="">-</option>{districts.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}</select></div>
+                          </ActionForm>
+                        )}
+                        {u.id !== me.user_id && u.role !== 'SUPERADMIN' && (
+                          <ActionForm action={deleteUserAction} submit="Delete user" danger className="space-y-2 p-3">
+                            <input type="hidden" name="user_id" value={u.id} />
+                            <p className="text-muted">Permanent. Only works if they have no leads or activity — otherwise disable instead.</p>
+                            <label className="flex items-center gap-2" htmlFor={`del-${u.id}`}><input id={`del-${u.id}`} type="checkbox" name="confirm" required /> I understand this cannot be undone</label>
                           </ActionForm>
                         )}
                       </div>
