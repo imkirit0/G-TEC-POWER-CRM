@@ -28,7 +28,7 @@ export default async function Dashboard() {
   })
   const k = d.k, L = (q: string) => `/leads?${q}`
   const median = Math.max(1, Math.round(d.users.reduce((n, u) => n + u.open, 0) / Math.max(1, d.users.length)))
-  const Section = ({ title, children, cols = 'grid-cols-3' }: { title: string; children: React.ReactNode; cols?: string }) => <section className="panel overflow-hidden"><h2 className="panel-head">{title}</h2><dl className={`grid ${cols} divide-x divide-line`}>{children}</dl></section>
+  const Section = ({ title, children, cols = 'grid-cols-3' }: { title: string; children: React.ReactNode; cols?: string }) => <section data-tour={title.split(' ')[0]!.toLowerCase()} className="panel overflow-hidden"><h2 className="panel-head">{title}</h2><dl className={`grid ${cols} divide-x divide-line`}>{children}</dl></section>
   const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date())
   return <div className="space-y-5">
     <header className="relative overflow-hidden rounded-[var(--radius-panel)] px-5 py-6 text-white sm:px-7" style={{ background: 'radial-gradient(120% 140% at 0% 0%, #0a5bb0 0%, #014282 45%, #0b2344 100%)' }}>
@@ -38,13 +38,13 @@ export default async function Dashboard() {
           <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-white/60">{today} <span className="text-accent">·</span> Welcome back, {d.name.split(/\s+/)[0]}</p>
           <h1 className="wordmark mt-1 text-[30px] sm:text-[34px]">{d.wide ? 'Command center' : 'Dashboard'}</h1>
           <p className="mt-1.5 text-[13px] text-white/70">{d.wide ? 'Organisation-wide, live.' : 'Your centre, live.'} Every number opens the leads behind it.</p></div></div>
-        <div className="flex flex-wrap gap-2">
+        <div data-tour="due" className="flex flex-wrap gap-2">
           <Link href={L('view=due')} className="btn h-9 bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"><span className="num font-semibold">{k.due_today}</span> follow-ups today</Link>
           {k.overdue > 0 && <Link href={L('view=overdue')} className="btn h-9 bg-accent text-white hover:bg-[#c8161d]"><span className="num font-semibold">{k.overdue}</span> overdue</Link>}
         </div>
       </div>
     </header>
-    <dl className="panel grid grid-cols-2 divide-x divide-y divide-line overflow-hidden sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
+    <dl data-tour="kpis" className="panel grid grid-cols-2 divide-x divide-y divide-line overflow-hidden sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0">
       <Stat label="Total leads" value={k.total} href={L('view=all')} /><Stat label="Today" value={k.today} href={L(`view=all&from=${new Date().toISOString().slice(0, 10)}`)} /><Stat label="Active" value={k.active} href={L('view=active')} />
       <Stat label="New" value={k.new} href={L('view=enquiry')} tone="text-brand" /><Stat label="Interested" value={k.interested} href={L('view=interested')} tone="text-ok" /><Stat label="Enrolled" value={k.enrolled} href={L('view=all&lifecycle=ENROLLED')} /><Stat label="Revenue" value={money(k.revenue)} href={L('view=customer')} />
     </dl>
@@ -55,7 +55,7 @@ export default async function Dashboard() {
       <Section title="Marketing · 30 days" cols="grid-cols-3 divide-y lg:divide-y"><Stat label="Spend" value={money(d.spend)} href="/reports?report=campaign" /><Stat label="Leads" value={d.m30.leads} href="/reports?report=campaign" /><Stat label="CPL" value={d.m30.leads ? money(d.spend / d.m30.leads) : '-'} href="/reports?report=campaign" />
         <Stat label="Cost / interested" value={d.m30.interested ? money(d.spend / d.m30.interested) : '-'} href="/reports?report=campaign" /><Stat label="Cost / enrolment" value={d.m30.enrolled ? money(d.spend / d.m30.enrolled) : '-'} href="/reports?report=campaign" /><Stat label="ROAS" value={d.spend ? (d.m30.revenue / d.spend).toFixed(2) + '×' : '-'} href="/reports?report=campaign" /></Section>
     </div>
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div data-tour="team" className="grid gap-4 lg:grid-cols-3">
       {d.wide && <section className="panel"><h2 className="panel-head">Centres <span className="font-normal text-muted">· 30 days</span><Link href="/reports?report=leaderboard" className="ml-auto text-[12px] font-medium text-brand">Leaderboard →</Link></h2>
         <ul className="divide-y divide-line">{d.perf.map((p) => <li key={p.id} className="flex items-center gap-3 px-4 py-2.5 text-[13px]"><Link href={L(`view=all&centre=${p.id}`)} className="w-16 font-semibold hover:underline">{p.code}</Link><div className="min-w-0 flex-1"><div className="h-1.5 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (p.total / Math.max(1, d.perf[0]?.total ?? 1)) * 100)}%` }} /></div></div><span className="num w-20 text-right text-muted">{p.total} leads</span><span className="num w-14 text-right text-ok">{pct(p.enrolled, p.total)}</span>{p.untouched > 0 ? <Link href={L(`view=all&centre=${p.id}&sla=untouched`)} className="chip text-warn">{p.untouched} untouched</Link> : <span className="w-24" />}</li>)}</ul></section>}
       <section className="panel"><h2 className="panel-head">Workload</h2><ul className="divide-y divide-line">{d.users.map((u) => { const st = u.open > median * 1.5 ? ['Overloaded', 'text-danger'] : u.open < median * 0.5 ? ['Needs leads', 'text-ok'] : ['Balanced', 'text-muted']
