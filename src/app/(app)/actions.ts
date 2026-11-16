@@ -18,6 +18,11 @@ export async function logoutAction() {
   redirect('/login')
 }
 
+// The tutorial was closed for the first time: never auto-open it for this user again (migration 0045).
+export async function tutorialSeenAction() {
+  await tenant((db) => db.query('select app.tutorial_seen()'))
+}
+
 export async function impersonateAction(form: FormData) {
   const centre = z.uuid().nullable().parse(form.get('centre_id') || null)
   const t = await token()
