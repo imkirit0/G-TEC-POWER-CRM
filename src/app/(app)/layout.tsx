@@ -3,6 +3,7 @@ import { I } from '@/components/icons.tsx'
 import { Lockup } from '@/components/logo.tsx'
 import { Pwa } from '@/components/pwa.tsx'
 import { CommandPalette, SideNav } from '@/components/shell.tsx'
+import { Tour } from '@/components/tour.tsx'
 import { ROLE_LABEL } from '@/lib/db.ts'
 import { perms, requireClaims, tenant } from '@/lib/session.ts'
 import { impersonateAction, logoutAction } from './actions.ts'
@@ -10,12 +11,12 @@ import { NAV } from './nav.ts'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const claims = await requireClaims()
-  const { scope, nav, unread, roleLabel } = await tenant(async (db) => {
+  const { scope, nav, unread, roleLabel, tourSeen } = await tenant(async (db) => {
     const keys = [...new Set(NAV.map((n) => n.perm).filter((k): k is string => !!k))]
     const p = await perms(db, keys)
     const { rows: [s] } = await db.query<{ label: string }>(`select coalesce((select code || ' · ' || name from centres where id = app.centre_id()), (select code || ' · ' || name from districts where id = app.district_id()), (select name from orgs where id = app.org_id())) as label`)
-    const { rows: [u] } = await db.query<{ n: number; am: boolean }>('select count(*)::int n, (select is_area_manager from users where id = app.uid()) am from notifications where read_at is null')
-    return { scope: s?.label ?? '', unread: u!.n, roleLabel: ROLE_LABEL[u!.am ? 'AREA_MANAGER' : claims.role], nav: NAV.filter((n) => (!n.perm || p[n.perm]) && (!n.roles || n.roles.includes(claims.role))) }
+    const { rows: [u] } = await db.query<{ n: number; am: boolean; seen: boolean }>('select count(*)::int n, (select is_area_manager from users where id = app.uid()) am, (select tutorial_seen_at is not null from users where id = app.uid()) seen from notifications where read_at is null')
+    return { scope: s?.label ?? '', unread: u!.n, tourSeen: u!.seen || claims.read_only, roleLabel: ROLE_LABEL[u!.am ? 'AREA_MANAGER' : claims.role], nav: NAV.filter((n) => (!n.perm || p[n.perm]) && (!n.roles || n.roles.includes(claims.role))) }
   })
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
@@ -40,6 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <CommandPalette items={nav} />
           <div className="ml-auto flex items-center gap-1.5">
             <Pwa />
+            <Tour items={nav} seen={tourSeen} name={claims.display_name} />
             <Link href="/notifications" className="btn btn-ghost relative h-8 gap-1.5 px-2" aria-label={`${unread} unread notifications`}><I.bell className="h-4 w-4" /><span className="hidden sm:inline">Alerts</span>{unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">{unread}</span>}</Link>
             <form action={logoutAction} className="lg:hidden"><button className="btn btn-ghost h-8">Sign out</button></form>
           </div>
