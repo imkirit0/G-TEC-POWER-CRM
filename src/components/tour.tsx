@@ -58,6 +58,12 @@ const AREAS: Record<string, [sel: string, title: string, text: string, optional?
     ['#main tbody tr:first-child || #main table', 'One row, one lead', 'Click the name to open the lead. There you log the call outcome (the next follow-up is set for you), open WhatsApp, add students, edit the contact, assign or transfer the lead, and read its full history.'],
     ['#main tbody tr:first-child td:first-child || #main thead th:first-child', 'Work on many at once', 'Tick the boxes to select several leads, then choose an action for all of them: assign, add a tag, add to a list, transfer or export, depending on your permissions.'],
     ['a[href="/leads/new"]', 'Add a lead by hand', 'For a walk-in or a phone enquiry. Start with the phone number: the system checks for an existing lead first, so you never create a duplicate.', true],
+    ['#main a[href="/leads/import"]', 'Add many leads at once', 'Have a spreadsheet of enquiries from an event, a school visit or an old system? Import uploads the whole file in one go instead of typing each lead. The Data import screen later in this walkthrough shows how.', true],
+  ],
+  '/leads/import': [
+    ['#main form.panel', '1. Choose your file', 'Pick a CSV or Excel (.xlsx) file with the column names in the first row, up to 20,000 rows. Only a phone number column is required. HQ users also choose which centre the leads go to. Then press Upload and map columns.', true],
+    ['#main form.panel || #main section.panel', '2. Match your columns', 'Next you see the first five rows of your file and a dropdown for each lead field: phone, contact name, email, city, state, student name, class, stream and school. The system guesses the matching column; correct any it got wrong, or choose "Don\'t import" to leave one out. Then press Validate and import.'],
+    ['#main section.panel', '3. Watch it and check the result', 'Every upload is listed here with a progress bar; the import runs in the background, so you can keep working. Click a file name to see how many rows were a Success, Duplicate, Do Not Contact or Invalid. Rejected rows are reported, never imported. View imported leads opens the new leads, which are also saved as their own list. A file that says Needs mapping is waiting for step 2.'],
   ],
   '/opportunities': [
     [ACTIONS, 'Board or table', 'Switch between a Kanban board and a table, and between open and closed deals.'],
