@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { I } from './icons.tsx'
 // Shared primitives. Every screen uses these so the vocabulary stays identical across the product.
 export function Page({ title, sub, action, children }: { title: string; sub?: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return <div className="space-y-4"><header className="cp"><div className="mr-auto min-w-0"><h1>{title}</h1>{sub && <p className="mt-0.5 max-w-[90ch] text-[12.5px] text-muted">{sub}</p>}</div>{action && <div className="flex flex-wrap items-center gap-1.5">{action}</div>}</header>{children}</div>
+  return <div className="space-y-5"><header className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-none tracking-[0.005em] text-ink">{title}</h1>{sub && <p className="mt-1 max-w-[70ch] text-[13px] text-muted">{sub}</p>}</div>{action && <div className="flex flex-wrap items-center gap-2">{action}</div>}</header>{children}</div>
 }
 export function Table({ head, children, empty, emptyHint }: { head: string[]; children: React.ReactNode; empty?: string; emptyHint?: string }) {
   return <section className="panel overflow-hidden"><div className="overflow-x-auto"><table className="w-full"><thead><tr>{head.map((h, i) => <th key={i} className={`th ${h.startsWith('#') ? 'text-right' : ''}`}>{h.replace(/^#/, '')}</th>)}</tr></thead>

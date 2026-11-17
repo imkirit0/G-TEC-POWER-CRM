@@ -1,29 +1,30 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------ tokens
-   Odoo-style product UI in G-TEC colours: a flat brand navbar, a white control panel per screen,
-   flat 4px surfaces with hairline borders, shadows only on things that float (menus, drawer). */
+   One cool-tinted neutral family, one accent, a semantic state vocabulary.
+   Elevation is declared once per surface: hairline ring for resting panels,
+   a tinted diffused shadow only for things that float (drawer, menus). */
 @theme {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-saira), var(--font-geist), ui-sans-serif, sans-serif;
 
-  --color-canvas: #f9fafb;        /* app background */
-  --color-rail: #f3f4f6;          /* kanban columns: the second neutral layer */
+  --color-canvas: #f4f5f8;        /* app background */
+  --color-rail: #eef0f4;          /* sidebar: the second neutral layer */
   --color-surface: #ffffff;
-  --color-sunken: #f3f4f6;        /* inset areas, row hover */
-  --color-line: #dee2e6;
-  --color-line-strong: #c9ccd2;
-  --color-ink: #111827;
-  --color-ink-2: #374151;
+  --color-sunken: #f7f8fa;        /* inset areas inside a surface */
+  --color-line: #e3e6ec;
+  --color-line-strong: #cfd4dd;
+  --color-ink: #14161c;
+  --color-ink-2: #3d434f;
   --color-muted: #6b7280;
-  --color-faint: #9ca3af;
+  --color-faint: #9aa1ae;
 
-  /* G-TEC Education: logo blue + graduation-cap red */
+  /* G-TEC Education: logo blue + graduation-cap red, navy for the rail */
   --color-brand: #014282;
   --color-brand-ink: #01315f;
   --color-brand-soft: #e6eef8;
-  --color-brand-ring: rgba(1, 66, 130, 0.22);
+  --color-brand-ring: rgba(1, 66, 130, 0.26);
   --color-accent: #e31e25;
   --color-accent-soft: #fde9e9;
   --color-navy: #0b2344;
@@ -34,139 +35,112 @@
   --color-danger: #b8362f; --color-danger-soft: #fbe8e6;
   --color-info: #014282; --color-info-soft: #e6eef8;
 
-  --radius-control: 4px;
-  --radius-panel: 4px;
-  --radius-float: 6px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-float: 14px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --shadow-float: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px -8px rgba(17, 24, 39, 0.18);
-  --shadow-menu: 0 1px 2px rgba(17, 24, 39, 0.05), 0 8px 24px -6px rgba(17, 24, 39, 0.16);
+  --shadow-float: 0 1px 2px rgba(20, 22, 28, 0.04), 0 12px 32px -8px rgba(20, 22, 28, 0.18);
+  --shadow-menu: 0 1px 2px rgba(20, 22, 28, 0.05), 0 8px 24px -6px rgba(20, 22, 28, 0.16);
 }
 
 /* ------------------------------------------------------------------ base */
 html { color-scheme: light; }
 body {
   background: var(--color-canvas);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   font-size: 14px;
   line-height: 1.45;
   font-feature-settings: 'cv11', 'ss01', 'tnum';
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 4px; }
 ::selection { background: var(--color-brand-soft); }
-details > summary { list-style: none; cursor: pointer; }
+details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
-
-/* Control panel: the white strip under the navbar holding a screen's title, actions, search and pager.
-   Unlayered on purpose: it must out-rank the space-y-* utility, which would reset its negative top margin.
-   The -1rem cancels <main>'s padding so the strip runs edge to edge. */
-.cp {
-  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
-  margin-inline: -1rem; margin-block-start: -1rem; padding: 0.625rem 1rem; min-height: 3.25rem;
-  background: var(--color-surface); border-bottom: 1px solid var(--color-line);
-}
-.cp h1 { font-size: 18px; font-weight: 600; line-height: 1.25; color: var(--color-ink); }
 
 /* ------------------------------------------------------------------ components */
 @layer components {
   /* controls ---------------------------------------------------------- */
   .btn {
-    @apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-transparent px-3 text-[13px] font-medium whitespace-nowrap select-none;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3.5 text-[13px] font-medium whitespace-nowrap select-none;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
   }
+  .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.5; pointer-events: none; }
-  .btn-primary { @apply bg-brand text-white; }
+  .btn-primary { @apply bg-brand text-white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(1,66,130,0.3); }
   .btn-primary:hover { background: var(--color-brand-ink); }
-  .btn-quiet { @apply text-ink-2; background: #e7e9ed; }
-  .btn-quiet:hover { @apply text-ink; background: #d8dadd; }
-  .btn-danger { @apply border-line bg-surface text-danger; }
+  .btn-quiet { @apply border border-line bg-surface text-ink-2; box-shadow: 0 1px 1px rgba(20,22,28,0.04); }
+  .btn-quiet:hover { @apply border-line-strong text-ink; background: var(--color-sunken); }
+  .btn-danger { @apply border border-line bg-surface text-danger; }
   .btn-danger:hover { background: var(--color-danger-soft); border-color: rgba(184,54,47,0.3); }
   .btn-ghost { @apply text-muted; }
   .btn-ghost:hover { @apply text-ink; background: var(--color-sunken); }
 
   .input {
-    @apply h-8 w-full rounded-[var(--radius-control)] border border-line bg-surface px-2.5 text-[13px] text-ink placeholder:text-faint;
-    transition: border-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+    @apply h-9 w-full rounded-[var(--radius-control)] border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-faint;
+    box-shadow: inset 0 1px 1px rgba(20,22,28,0.03);
+    transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
   }
   .input:hover { border-color: var(--color-line-strong); }
-  .input:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 2px var(--color-brand-ring); }
+  .input:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-brand-ring); }
   .input:disabled { background: var(--color-sunken); color: var(--color-muted); }
   select.input { @apply pr-8 appearance-none bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E"); background-position: right 10px center; }
-  .label { @apply mb-1 block text-[12.5px] font-medium text-ink; }
+  .label { @apply mb-1.5 block text-[12px] font-medium text-ink-2; }
   .chip-btn { @apply inline-flex h-7 items-center rounded-full border border-line bg-surface px-2.5 text-[12px] font-medium text-ink-2 transition-colors duration-100; }
   .chip-btn:hover { @apply border-brand/40 bg-brand-soft text-brand; }
 
   /* surfaces ---------------------------------------------------------- */
-  .panel { @apply rounded-[var(--radius-panel)] border border-line bg-surface; }
+  .panel { @apply rounded-[var(--radius-panel)] bg-surface; box-shadow: 0 0 0 1px var(--color-line), 0 1px 2px rgba(20,22,28,0.03); }
   .panel-head { @apply flex items-center gap-2 border-b border-line px-4 py-2.5 text-[13px] font-semibold text-ink; }
-  .float { @apply rounded-[var(--radius-float)] border border-line bg-surface; box-shadow: var(--shadow-menu); }
+  .float { @apply rounded-[var(--radius-float)] bg-surface; box-shadow: 0 0 0 1px var(--color-line), var(--shadow-menu); }
 
-  /* data: flat list view, bold sentence-case headers ------------------ */
-  .th { @apply sticky top-0 z-[1] border-b border-line-strong bg-surface px-3 py-2.5 text-left text-[13px] font-semibold text-ink whitespace-nowrap; }
-  .td { @apply px-3 py-2 text-[13px] align-middle; }
+  /* data --------------------------------------------------------------- */
+  .th { @apply sticky top-0 z-[1] bg-sunken px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-muted whitespace-nowrap; }
+  .td { @apply px-3 py-2.5 text-[13px] align-middle; }
   tbody tr { transition: background-color 120ms var(--ease-out); }
   tbody tr:hover { background: var(--color-sunken); }
   .num { font-variant-numeric: tabular-nums; }
 
-  /* badges: tonal pills, with an optional status dot ------------------ */
-  .chip { @apply inline-flex h-5 items-center gap-1.5 rounded-full bg-sunken px-2 text-[11.5px] font-medium leading-none text-ink-2 whitespace-nowrap; }
+  /* chips: tonal, with an optional status dot ------------------------ */
+  .chip { @apply inline-flex h-[22px] items-center gap-1.5 rounded-md border border-line bg-surface px-2 text-[11.5px] font-medium leading-none text-ink-2 whitespace-nowrap; }
   .chip::before { content: ''; @apply hidden h-1.5 w-1.5 rounded-full; background: currentColor; }
   .chip-dot::before { @apply block; }
-  .chip.text-ok, .chip-ok { @apply bg-ok-soft text-ok; }
-  .chip.text-warn, .chip-warn { @apply bg-warn-soft text-warn; }
-  .chip.text-danger, .chip-danger { @apply bg-danger-soft text-danger; }
-  .chip.text-brand, .chip-brand { @apply bg-brand-soft text-brand; }
-  .chip.text-muted { @apply bg-sunken text-muted; }
+  .chip.text-ok, .chip-ok { @apply border-transparent bg-ok-soft text-ok; }
+  .chip.text-warn, .chip-warn { @apply border-transparent bg-warn-soft text-warn; }
+  .chip.text-danger, .chip-danger { @apply border-transparent bg-danger-soft text-danger; }
+  .chip.text-brand, .chip-brand { @apply border-transparent bg-brand-soft text-brand; }
+  .chip.text-muted { @apply border-transparent bg-sunken text-muted; }
 
-  /* view switcher, filters, tabs, pager ------------------------------- */
-  .seg { @apply inline-flex h-8 items-center rounded-[var(--radius-control)] px-2.5 text-[13px] text-ink-2 whitespace-nowrap; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
-  .seg:hover { @apply text-ink; background: var(--color-sunken); }
-  .seg[aria-current='page'], .seg-on, .seg[aria-current='page']:hover { @apply bg-brand-soft font-medium text-brand; }
+  /* segmented filter pills (smart views, tabs) ------------------------ */
+  .seg { @apply inline-flex h-8 items-center rounded-full border border-transparent px-3 text-[13px] text-muted whitespace-nowrap; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+  .seg:hover { @apply text-ink; background: rgba(20,22,28,0.05); }
+  .seg[aria-current='page'], .seg-on { @apply bg-brand text-white; }
+  .seg[aria-current='page']:hover { @apply bg-brand text-white; }
 
-  /* navigation: top menu bar; sections open as dropdowns --------------- */
-  .navbar { background: var(--color-brand); color: #fff; }
-  .nav-item { @apply flex h-10 w-full items-center gap-1.5 rounded px-3 text-left text-[14px] text-white/85 whitespace-nowrap lg:h-[46px] lg:w-auto lg:rounded-none lg:px-2.5 lg:text-[13px]; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
-  .nav-item:hover, .nav-item[aria-expanded='true'] { color: #fff; background: rgba(255,255,255,0.1); }
-  .nav-item[aria-current='page'], .nav-item[data-active='true'] { @apply font-semibold text-white; background: rgba(0,0,0,0.18); }
-  .nav-section { @apply px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/50; }
-  @media (width >= 64rem) {
-    .nav-menu { @apply absolute left-0 top-full z-40 min-w-52 rounded-b-[var(--radius-float)] border border-t-0 border-line bg-surface p-1.5; box-shadow: var(--shadow-menu); }
-    .nav-menu .nav-item { @apply h-8 w-full rounded px-2.5 font-normal text-ink-2; background: none; }
-    .nav-menu .nav-item:hover { @apply text-ink; background: var(--color-sunken); }
-    .nav-menu .nav-item[aria-current='page'] { @apply bg-brand-soft font-medium text-brand; }
-    .nav-menu .nav-section { @apply px-2.5 pt-1.5 text-faint; }
-  }
-  /* systray buttons on the navbar */
-  .tray { @apply relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded px-2 text-[13px] text-white/85; transition: background-color 120ms var(--ease-out); }
-  .tray:hover, .tray[aria-expanded='true'] { color: #fff; background: rgba(255,255,255,0.12); }
+  /* navigation --------------------------------------------------------- */
+  /* the rail is G-TEC navy; the current item carries the cap-red marker */
+  .rail { background: linear-gradient(180deg, var(--color-navy-2) 0%, var(--color-navy) 100%); color: #fff; }
+  .nav-item { @apply relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-white/70; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
+  .nav-item:hover { @apply text-white; background: rgba(255,255,255,0.07); }
+  .nav-item[aria-current='page'] { @apply font-medium text-white; background: rgba(255,255,255,0.12); }
+  .nav-item[aria-current='page']::before { content: ''; @apply absolute bottom-0 left-0 right-2 h-[2px] rounded-full bg-accent lg:bottom-1.5 lg:right-auto lg:top-1.5 lg:h-auto lg:w-[3px]; }
+  .nav-item svg { @apply h-4 w-4 shrink-0 text-white/45; }
+  .nav-item[aria-current='page'] svg { @apply text-white; }
   .brand-stripe { background: linear-gradient(90deg, var(--color-brand) 0 70%, var(--color-accent) 70% 100%); }
   .wordmark { font-family: var(--font-display); @apply font-extrabold uppercase leading-none tracking-[0.01em]; }
-  .rail { background: linear-gradient(180deg, var(--color-navy-2) 0%, var(--color-navy) 100%); color: #fff; }   /* login brand panel */
-
-  /* statusbar: the stage pipeline as arrow segments -------------------- */
-  .statusbar { @apply flex overflow-x-auto text-[12.5px]; }
-  .statusbar > * { @apply relative flex h-8 min-w-0 flex-1 items-center justify-center gap-1 bg-sunken pl-5 pr-3 text-muted whitespace-nowrap; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); margin-left: -6px; }
-  .statusbar > :first-child { @apply pl-3; margin-left: 0; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
-  .statusbar > [data-state='done'] { @apply bg-brand-soft text-brand; }
-  .statusbar > [data-state='now'] { @apply bg-brand font-semibold text-white; }
-  .statusbar > [data-state='won'] { @apply bg-ok font-semibold text-white; }
-
-  /* kanban -------------------------------------------------------------- */
-  .kcard { @apply block rounded-[var(--radius-panel)] border border-line bg-surface p-3 text-[13px]; transition: border-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out); }
-  .kcard:hover { border-color: var(--color-line-strong); box-shadow: 0 2px 6px rgba(17,24,39,0.08); }
 
   /* avatar ------------------------------------------------------------- */
-  .avatar { @apply inline-flex shrink-0 items-center justify-center rounded-[4px] text-[11px] font-semibold uppercase; }
+  .avatar { @apply inline-flex shrink-0 items-center justify-center rounded-[30%] text-[11px] font-semibold uppercase; }
 
   /* motion ------------------------------------------------------------- */
   .drawer-in { transition: transform 280ms var(--ease-drawer), opacity 280ms var(--ease-drawer); @starting-style { transform: translateX(24px); opacity: 0; } }
   .fade-in { transition: opacity 200ms var(--ease-out); @starting-style { opacity: 0; } }
   .pop-in { transform-origin: top right; transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out); @starting-style { transform: scale(0.97); opacity: 0; } }
-  .skeleton { @apply rounded bg-sunken; background-image: linear-gradient(90deg, transparent, rgba(17,24,39,0.05), transparent); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+  .skeleton { @apply rounded-md bg-sunken; background-image: linear-gradient(90deg, transparent, rgba(20,22,28,0.05), transparent); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
   @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 }

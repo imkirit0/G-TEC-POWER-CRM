@@ -15,7 +15,7 @@ export default async function Imports() {
   }))
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between"><h1 className="text-[18px] font-semibold leading-tight">Import leads</h1><Link href="/leads" className="btn btn-quiet">Back to leads</Link></div>
+      <div className="flex items-center justify-between"><h1 className="text-[22px] font-semibold leading-tight">Import leads</h1><Link href="/leads" className="btn btn-quiet">Back to leads</Link></div>
       {!d.ro && <ActionForm action={uploadImportAction} submit="Upload and map columns" className="panel space-y-3 p-4">
         <p className="text-[13px] text-muted">CSV or XLSX, first row as headers, up to 20,000 rows. Every row passes the same checks as a manually entered lead: duplicates, Do Not Contact and invalid numbers are reported, not imported.</p>
         <div className="grid gap-3 sm:grid-cols-2">

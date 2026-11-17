@@ -142,21 +142,19 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
           </ol>
           {d.lists.length > 0 && <p className="mt-2">Lists: {d.lists.map((x) => x.name).join(', ')}</p>}
         </section>
-        {/* one panel of actions, one row each, instead of a stack of separate boxes */}
-        <section className="panel divide-y divide-line empty:hidden">
-        {editable && d.owners.length > 0 && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium">Assign<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {editable && d.owners.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Assign<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Assign" className="mt-2 space-y-2">
             <input type="hidden" name="op" value="assign" /><input type="hidden" name="ids" value={id} />
             <select key={l.owner_user_id ?? ''} name="owner" className="input" aria-label="New owner" defaultValue={l.owner_user_id ?? ''} required>{!l.owner_user_id && <option value="" disabled>Unassigned: pick a person</option>}{d.owners.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}</select>
           </ActionForm></details>}
-        {editable && d.centres.length > 0 && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium">Transfer to another centre<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {editable && d.centres.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Transfer to another centre<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={bulkAction} submit="Transfer" danger className="mt-2 space-y-2">
             <input type="hidden" name="op" value="transfer" /><input type="hidden" name="ids" value={id} />
             <p className="text-xs text-muted">The current centre loses access. The origin centre is kept forever.</p>
             <select name="centre" className="input" aria-label="Target centre">{d.centres.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}</select>
             <input name="reason" className="input" placeholder="Reason (required)" aria-label="Reason" required />
           </ActionForm></details>}
-        {editable && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium">Edit contact<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {editable && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Edit contact<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={contactAction} submit="Save" className="mt-2 space-y-2">
             <input type="hidden" name="lead_id" value={id} />
             <input name="name" defaultValue={l.name ?? ''} className="input" placeholder="Contact name" aria-label="Contact name" />
@@ -164,21 +162,20 @@ export async function LeadDrawer({ id, closeHref, baseHref, tab, existing }: { i
             <div className="grid grid-cols-2 gap-2"><input name="city" defaultValue={l.city ?? ''} className="input" placeholder="City" aria-label="City" /><input name="state" defaultValue={l.state ?? ''} className="input" placeholder="State" aria-label="State" /></div>
             <input name="language" defaultValue={l.language ?? ''} className="input" placeholder="Preferred language" aria-label="Preferred language" />
           </ActionForm></details>}
-        {d.props.length > 0 && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium">Custom properties<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {d.props.length > 0 && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Custom properties<I.chevron className="h-4 w-4 text-faint" /></summary>
           {editable ? <ActionForm action={customValuesAction} submit="Save" className="mt-2 space-y-2"><input type="hidden" name="lead_id" value={id} />
             {d.props.map((p) => <div key={p.key}><label className="label" htmlFor={`cp-${p.key}`}>{p.label}</label>{p.type === 'option' ? <select id={`cp-${p.key}`} name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input"><option value="">-</option>{p.options.map((o) => <option key={o}>{o}</option>)}</select>
               : p.type === 'date' ? <DatePicker name={`cp:${p.key}`} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} aria-label={p.label} />
               : <input id={`cp-${p.key}`} name={`cp:${p.key}`} type={p.type === 'number' ? 'number' : p.type === 'phone' ? 'tel' : 'text'} defaultValue={(l.custom as Record<string, string>)[p.key] ?? ''} className="input" />}</div>)}</ActionForm>
             : <dl className="mt-2 text-sm">{d.props.map((p) => <div key={p.key} className="flex gap-2"><dt className="text-muted">{p.label}</dt><dd>{(l.custom as Record<string, string>)[p.key] ?? '-'}</dd></div>)}</dl>}</details>}
-        {editable && d.canMerge && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium">Merge another lead into this one<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {editable && d.canMerge && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium">Merge another lead into this one<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={mergeAction} submit="Merge" danger className="mt-2 space-y-2"><input type="hidden" name="winner_id" value={id} /><p className="text-xs text-muted">Both timelines are kept. The other lead's phones, students, tasks and deals move here. Same centre only.</p><input name="loser_id" className="input font-mono text-xs" placeholder="Other lead id (from its URL)" aria-label="Other lead id" required /></ActionForm></details>}
-        {editable && d.erase && <details className="px-3.5 py-3"><summary className="flex cursor-pointer items-center justify-between font-medium text-danger">Erase lead<I.chevron className="h-4 w-4 text-faint" /></summary>
+        {editable && d.erase && <details className="panel p-3.5"><summary className="flex cursor-pointer items-center justify-between font-medium text-danger">Erase lead<I.chevron className="h-4 w-4 text-faint" /></summary>
           <ActionForm action={eraseAction} submit="Erase permanently" danger className="mt-2 space-y-2">
             <input type="hidden" name="lead_id" value={id} />
             <p className="text-xs text-muted">Removes the contact&apos;s name, phone and email and the students&apos; names. Counts stay in reports. This cannot be undone.</p>
             <input name="reason" className="input" placeholder="Reason (required)" aria-label="Reason" required />
           </ActionForm></details>}
-        </section>
       </aside>
 
       {/* RIGHT: actions + timeline (WS-6, WS-7). First on phones: the outcome is the job. */}

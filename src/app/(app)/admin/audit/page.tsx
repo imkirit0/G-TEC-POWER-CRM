@@ -38,7 +38,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<Sp
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[18px] font-semibold leading-tight">Logs</h1>
+          <h1 className="text-[22px] font-semibold leading-tight">Logs</h1>
           <nav className="mt-2 flex gap-1 text-[13px]" aria-label="Log type">
             <Link href="?tab=activity" className={`btn h-8 ${tab === 'activity' ? 'btn-primary' : 'btn-quiet'}`} aria-current={tab === 'activity' ? 'page' : undefined}>Lead activity</Link>
             <Link href="?tab=system" className={`btn h-8 ${tab === 'system' ? 'btn-primary' : 'btn-quiet'}`} aria-current={tab === 'system' ? 'page' : undefined}>System log</Link>

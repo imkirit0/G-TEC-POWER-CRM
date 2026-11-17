@@ -18,5 +18,5 @@ export function Pwa() {
     try { const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); await savePushAction(JSON.stringify(sub)); setState('on') } catch { setState('off') }
   }
   if (state !== 'ask') return null
-  return <button onClick={enable} className="tray bg-white/10 text-xs">Enable push alerts</button>
+  return <button onClick={enable} className="btn btn-quiet h-8 text-xs">Enable push alerts</button>
 }

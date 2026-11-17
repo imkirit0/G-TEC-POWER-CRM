@@ -12,7 +12,7 @@ import type { NAV } from '@/app/(app)/nav.ts'
 // Selectors may list fallbacks with " || ". An optional area that is not on the page (no permission) is skipped.
 // A screen with no AREAS is lit as a whole. Add lines here when you add a screen.
 const ABOUT: Record<string, string> = {
-  '/': 'Your home screen. The bar along the top is how you move around: click a name to open that screen. Resources, Reporting and Configuration open a menu with more screens. The one you are on is lit.',
+  '/': 'Your home screen. This menu is how you move around: click a name to open that screen. The one you are on is lit.',
   '/leads': 'Every enquiry lives here. This is where most of the day\'s work happens.',
   '/opportunities': 'A deal is one student moving towards enrolment. This screen tracks every deal.',
   '/todos': 'Your follow-ups and tasks, so nothing you promised a parent is forgotten.',
@@ -54,7 +54,7 @@ const AREAS: Record<string, [sel: string, title: string, text: string, optional?
   ],
   '/leads': [
     ['nav[aria-label="Smart views"]', 'Ready-made views', 'One click filters the list: New, Not called yet, Call today, Missed follow-ups, No owner, Prospects, Interested, Customers and Closed. Start your day on Call today.'],
-    ['[data-tour="search"]', 'Search and filter', 'Type a name or phone number and press Enter. Filters narrows the list by owner, source or date; each active filter shows in the box and its × removes it. Favorites holds the filters you saved as your own views, and the advanced filter builder.'],
+    ['#main form.panel', 'Search and filter', 'Type a name or phone number, or narrow by owner, source or date, then press Filter. Reset clears it. Below this you can save a filter you use often as your own view.'],
     ['#main tbody tr:first-child || #main table', 'One row, one lead', 'Click the name to open the lead. There you log the call outcome (the next follow-up is set for you), open WhatsApp, add students, edit the contact, assign or transfer the lead, and read its full history.'],
     ['#main tbody tr:first-child td:first-child || #main thead th:first-child', 'Work on many at once', 'Tick the boxes to select several leads, then choose an action for all of them: assign, add a tag, add to a list, transfer or export, depending on your permissions.'],
     ['a[href="/leads/new"]', 'Add a lead by hand', 'For a walk-in or a phone enquiry. Start with the phone number: the system checks for an existing lead first, so you never create a duplicate.', true],
@@ -107,13 +107,13 @@ export function Tour({ items, seen, name }: { items: Item[]; seen: boolean; name
     starts.push([steps.length, n.label])
     const about = ABOUT[n.href] ?? `This is ${n.label}.`, areas = AREAS[n.href]
     if (!areas) steps.push({ href: n.href, sel: '#main', title: n.label, text: about })
-    else steps.push({ href: n.href, sel: `a.nav-item[href="${n.href}"] || [data-nav-group="${n.group}"]`, title: n.label, text: about }, ...areas.map(([sel, title, text, opt]) => ({ href: n.href, sel, title, text, opt })))
+    else steps.push({ href: n.href, sel: `a.nav-item[href="${n.href}"]`, title: n.label, text: about }, ...areas.map(([sel, title, text, opt]) => ({ href: n.href, sel, title, text, opt })))
   }
   starts.push([steps.length, 'Search, alerts, account'])
   steps.push(
-    { sel: 'button[aria-label^="Search"]', title: 'Find anything fast', text: 'Press Ctrl+K (⌘K on a Mac), or click the search button at the top right, to find a lead by name or phone number or to jump to any screen.' },
+    { sel: 'button[aria-label^="Search"]', title: 'Find anything fast', text: 'Press Ctrl+K (⌘K on a Mac), or click the search box at the top, to find a lead by name or phone number or to jump to any screen.' },
     { sel: 'header a[href="/notifications"]', title: 'Alerts', text: 'SLA breaches, new leads, repeat enquiries, payments and automation notices meant for you. The red badge is how many you have not read.' },
-    { sel: '[data-tour="account"]', title: 'Your account', text: 'Click your initials at the top right to change your password or switch on two-factor authentication. If you were given a temporary password, change it now.' },
+    { sel: 'aside a[href="/account"]', title: 'Your account', text: 'Click your name at the bottom of the menu to change your password or switch on two-factor authentication. If you were given a temporary password, change it now.' },
     { sel: 'button[aria-label="Open the tutorial"]', title: 'Watch this again', text: 'That is everything. This walkthrough opens by itself only once; press Tutorial here whenever you want to replay it.' },
   )
 
@@ -157,7 +157,7 @@ export function Tour({ items, seen, name }: { items: Item[]; seen: boolean; name
   }, [at, path])   // eslint-disable-line react-hooks/exhaustive-deps
 
   return <>
-    <button type="button" onClick={open} className="tray" aria-label="Open the tutorial"><I.help className="h-4 w-4" /><span className="hidden xl:inline">Tutorial</span></button>
+    <button type="button" onClick={open} className="btn btn-ghost h-8 gap-1.5 px-2" aria-label="Open the tutorial"><I.help className="h-4 w-4" /><span className="hidden sm:inline">Tutorial</span></button>
     {/* portalled to <body>: the header's backdrop-blur would otherwise trap position:fixed inside the header */}
     {step && createPortal(<div role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {/* blocks clicks on the app while the tour runs; it is the dim itself until a target is found */}

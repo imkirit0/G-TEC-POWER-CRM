@@ -19,10 +19,15 @@ export function Journey({ lifecycle, reason, deal, stages, canMove }: { lifecycl
   const dead = lifecycle === 'DEAD'
   return (
     <section className="panel p-3.5" aria-label="Progress">
-      <ol className="statusbar">
+      <ol className="flex items-center gap-1.5">
         {STEPS.map(([k, label], i) => {
           const done = !dead && i < at, now = !dead && i === at
-          return <li key={k} data-state={now ? (k === 'ENROLLED' ? 'won' : 'now') : done ? 'done' : undefined} aria-current={now ? 'step' : undefined}>{done && '✓'}<span className="truncate">{label}</span></li>
+          return <li key={k} className="flex min-w-0 flex-1 items-center gap-1.5" aria-current={now ? 'step' : undefined}>
+            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11.5px] font-semibold
+              ${now ? (k === 'ENROLLED' ? 'bg-ok text-white' : 'bg-brand text-white ring-4 ring-brand-soft') : done ? 'bg-brand-soft text-brand' : 'bg-sunken text-faint'}`}>{done ? '✓' : i + 1}</span>
+            <span className={`truncate text-[12.5px] ${now ? 'font-semibold text-ink' : done ? 'text-ink-2' : 'text-faint'}`}>{label}</span>
+            {i < STEPS.length - 1 && <span className={`h-px min-w-3 flex-1 ${done ? 'bg-brand/40' : 'bg-line'}`} />}
+          </li>
         })}
       </ol>
       {dead && <p className="mt-2.5 rounded-[var(--radius-control)] bg-danger-soft px-2.5 py-1.5 text-[12.5px] text-danger">Closed{reason ? `: ${reason}` : ''}</p>}

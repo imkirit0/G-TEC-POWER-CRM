@@ -15,7 +15,7 @@ export default async function Conversations({ searchParams }: { searchParams: Pr
      from conversations c left join lead_list v on v.id = c.lead_id left join users u on u.id = c.owner_user_id
      where ${where} and ($1 = 'team' or c.owner_user_id = app.uid()) order by c.last_message_at desc nulls last limit 200`, [inbox])).rows)
   return <Page title="Conversations" action={<div className="flex gap-1">{[['mine', 'Lead Inbox'], ['team', 'Team Inbox']].map(([k, l]) => <Link key={k} href={`?inbox=${k}&tab=${tab}`} aria-current={inbox === k ? 'page' : undefined} className="seg">{l}</Link>)}</div>}>
-    <nav className="-mx-4 flex gap-0.5 overflow-x-auto px-4">{Object.entries(TABS).map(([k, l]) => <Link key={k} href={`?inbox=${inbox}&tab=${k}`} aria-current={tab === k ? 'page' : undefined} className="seg">{l}</Link>)}</nav>
+    <nav className="-mx-4 flex gap-0.5 overflow-x-auto px-4 lg:-mx-6 lg:px-6">{Object.entries(TABS).map(([k, l]) => <Link key={k} href={`?inbox=${inbox}&tab=${k}`} aria-current={tab === k ? 'page' : undefined} className="seg">{l}</Link>)}</nav>
     <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
       <ul className="panel divide-y divide-line">{rows.map((c) => { const left = c.session_expires_at ? Math.max(0, Math.round((+c.session_expires_at - Date.now()) / 3600e3)) : null
         return <li key={c.id}><Link href={`?inbox=${inbox}&tab=${tab}&id=${c.id}`} className={`block p-3 text-sm hover:bg-canvas ${sp.id === c.id ? 'bg-blue-50' : ''}`}>
